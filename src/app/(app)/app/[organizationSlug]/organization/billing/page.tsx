@@ -26,7 +26,10 @@ export default async function BillingPage({
   const { organizationSlug } = await params;
   const current = await requireCurrentOrganization(organizationSlug);
   const native = (await cookies()).get(NATIVE_CONTEXT_COOKIE)?.value;
-  if (native === 'apple' || native === 'google')
+  if (
+    current.authorization.organizationRole === 'owner' &&
+    (native === 'apple' || native === 'google')
+  )
     return (
       <section className="workspace-stack">
         <PageHeader
@@ -78,11 +81,12 @@ export default async function BillingPage({
           description="Your access is shared across your organization."
         />
         <div className="workspace-card">
-          <h2 className="text-2xl font-bold capitalize">TryOutFlow {access.plan}</h2>
+          <h2 className="text-2xl font-bold capitalize">TryoutFlow {access.plan}</h2>
           <p className="mt-4">
             Contact your organization owner to upgrade or manage billing. Existing athletes,
             evaluations, and historical records are preserved when the plan changes.
           </p>
+          <Link href={`/app/${current.organization.slug}/home`}>Return to workspace</Link>
         </div>
       </section>
     );

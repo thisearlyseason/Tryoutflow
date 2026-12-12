@@ -46,6 +46,35 @@ export default async function Page({ params }: { params: Promise<{ screen: strin
         <OrganizationCommandCenter
           organizationSlug="local"
           showManagementActions
+          activity={{
+            tryouts: screen[1]
+              ? [
+                  {
+                    id: 'u15',
+                    name: 'U15 Fall Evaluations',
+                    status: 'published',
+                    updated_at: '2026-12-09',
+                  },
+                ]
+              : [],
+            athletes: [],
+          }}
+          openEvents={
+            screen[1] === 'returning'
+              ? [{ id: 'u15', name: 'U15 Fall Evaluations', status: 'published' }]
+              : screen[1] === 'choose'
+                ? [
+                    { id: 'u15', name: 'U15 Fall Evaluations', status: 'published' },
+                    { id: 'u17', name: 'U17 Fall Evaluations', status: 'draft' },
+                  ]
+                : []
+          }
+          nextAction={
+            screen[1] === 'returning'
+              ? { label: 'Open check-in', href: '/app/local/tryouts/u15/check-in' }
+              : undefined
+          }
+          progressNote={screen[1] === 'returning' ? 'Skills session · Rink 1' : undefined}
           projection={projection}
         />
       ) : (

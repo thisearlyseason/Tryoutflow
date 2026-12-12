@@ -205,8 +205,11 @@ test('exposes only the exact final-roster report to reviewers and denies other s
 
     await signInAs(page, reviewer.email, reviewer.password);
     await page.goto('/app/badlands-hockey-academy/home');
-    await expect(page.getByRole('link', { name: `Reports for tryout ${tryoutId}` })).toBeVisible();
-    await page.getByRole('link', { name: `Reports for tryout ${tryoutId}` }).click();
+    await expect(page.getByRole('main').getByRole('link', { name: /^Reports · / })).toBeVisible();
+    await page
+      .getByRole('main')
+      .getByRole('link', { name: /^Reports · / })
+      .click();
     await expect(page.getByRole('heading', { name: 'Reports' })).toBeVisible();
     await expect(page.getByText(/another finalized roster.*unavailable/i)).toBeVisible();
     await expect(page.getByRole('link', { name: 'Download finalized roster CSV' })).toBeVisible();

@@ -6,7 +6,7 @@ test('check-in workspace supports search, placement, conflict recovery, and mobi
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Fall ID Camp check-in' })).toBeVisible();
   await page.getByLabel('Search registrations').fill('Ava');
-  await page.getByRole('button', { name: 'Search' }).click();
+  await page.getByLabel('Search registrations').press('Enter');
   await expect(page.getByRole('heading', { name: 'Ava Smith' })).toBeVisible();
   await expect(page.getByText(/Taylor Smith/)).toBeVisible();
   await page.getByLabel('Session and group').selectOption('1');

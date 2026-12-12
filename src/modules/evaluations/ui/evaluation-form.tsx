@@ -4,7 +4,7 @@ import { FeedbackButton } from '@/components/ui/button';
 
 import { useEffect, useRef, useState } from 'react';
 import { z } from 'zod';
-import { Check, Flag, Zap } from 'lucide-react';
+import { Check, Flag } from 'lucide-react';
 
 import { EvaluationSaveState, type EvaluationSaveStatus } from './save-state';
 import { ScoreControl } from './score-control';
@@ -942,10 +942,9 @@ export function EvaluationForm({
         </p>
         <div className="evaluation-progress-row">
           <span>
-            <Zap size={15} aria-hidden="true" />
             {completionState === 'completed' || completionState === 'locked'
               ? 'Evaluation complete'
-              : 'Build the full picture'}
+              : 'Scorecard progress'}
           </span>
           <span>
             {scoredCount} / {categories.length} criteria scored

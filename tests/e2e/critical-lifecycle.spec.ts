@@ -269,23 +269,19 @@ test('scenario 4 — three independent evaluators produce exact 84.0000 aggregat
   scenario,
 }, testInfo) => {
   scope(testInfo, 'evaluator-one/evaluator-two/evaluator-three → director', scenario);
-  const sessions = await Promise.all(
-    [
-      [scenario.users.evaluatorOne, 1, '82'],
-      [scenario.users.evaluatorTwo, 3, '86'],
-      [scenario.users.evaluatorThree, 2, '84'],
-    ].map(async ([user, control, expected]) => {
-      const opened = await openAuthenticatedContext({
-        browser,
-        baseURL: String(baseURL),
-        user: user as typeof scenario.users.evaluatorOne,
-        organizationSlug: scenario.organizationSlug,
-      });
-      return { ...opened, control: Number(control), expected: String(expected) };
-    }),
-  );
-  try {
-    for (const [index, { page, monitor, control, expected }] of sessions.entries()) {
+  const evaluators = [
+    { user: scenario.users.evaluatorOne, control: 1, expected: '82' },
+    { user: scenario.users.evaluatorTwo, control: 3, expected: '86' },
+    { user: scenario.users.evaluatorThree, control: 2, expected: '84' },
+  ];
+  for (const [index, { user, control, expected }] of evaluators.entries()) {
+    const { page, monitor, context } = await openAuthenticatedContext({
+      browser,
+      baseURL: String(baseURL),
+      user,
+      organizationSlug: scenario.organizationSlug,
+    });
+    try {
       await page.goto(
         `/app/${scenario.organizationSlug}/evaluate/session/${scenario.ids.session}/athletes/${scenario.ids.registrationA}`,
       );
@@ -293,7 +289,6 @@ test('scenario 4 — three independent evaluators produce exact 84.0000 aggregat
       await page.getByRole('radio', { name: `Control score ${control} of 10` }).click();
       await page.getByRole('radio', { name: 'Finish score 10 of 10' }).click();
       await page.getByLabel('Private evaluator note').fill(`private ${expected}`);
-      await page.getByRole('button', { name: 'Save now' }).click();
       await expect(page.getByText('Saved on server', { exact: true })).toBeVisible();
       expectCancellableServerAction(
         monitor,
@@ -308,6 +303,9 @@ test('scenario 4 — three independent evaluators produce exact 84.0000 aggregat
       }
       // The personal weighted total is now intentionally visible in the profile.
       const profile = page.locator('.athlete-profile-panel');
+      if (await profile.locator('details:not([open])').count()) {
+        await profile.locator('summary').click();
+      }
       await expect(profile.getByTestId('profile-overall')).toHaveAttribute(
         'data-value',
         `${expected}.0000`,
@@ -327,29 +325,29 @@ test('scenario 4 — three independent evaluators produce exact 84.0000 aggregat
       );
       await expect(page.getByLabel('Private evaluator note')).toHaveValue(`private ${expected}`);
       monitor.assertClean();
-    }
-    const director = await openAuthenticatedContext({
-      browser,
-      baseURL: String(baseURL),
-      user: scenario.users.director,
-      organizationSlug: scenario.organizationSlug,
-    });
-    try {
-      await director.page.goto(
-        `/app/${scenario.organizationSlug}/tryouts/${scenario.ids.tryout}/rankings`,
-      );
-      const row = director.page.getByRole('row').filter({
-        has: director.page.getByRole('heading', { name: 'Exact Aggregate', exact: true }),
-      });
-      await expect(row).toContainText('84.0');
-      await expect(row).toContainText('3 of 3 evaluations complete');
-      await expect(row).toContainText('82.0–86.0');
-      director.monitor.assertClean();
     } finally {
-      await director.context.close();
+      await context.close();
     }
+  }
+  const director = await openAuthenticatedContext({
+    browser,
+    baseURL: String(baseURL),
+    user: scenario.users.director,
+    organizationSlug: scenario.organizationSlug,
+  });
+  try {
+    await director.page.goto(
+      `/app/${scenario.organizationSlug}/tryouts/${scenario.ids.tryout}/rankings`,
+    );
+    const row = director.page.getByRole('row').filter({
+      has: director.page.getByRole('heading', { name: 'Exact Aggregate', exact: true }),
+    });
+    await expect(row).toContainText('84.0');
+    await expect(row).toContainText('3 of 3 evaluations complete');
+    await expect(row).toContainText('82.0–86.0');
+    director.monitor.assertClean();
   } finally {
-    await Promise.all(sessions.map(({ context }) => context.close()));
+    await director.context.close();
   }
   expect(
     scenario.database.scalar(

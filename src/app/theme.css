@@ -1,4 +1,9 @@
 :root {
+  --desk-ink: #142436;
+  --desk-accent: #c7f866;
+  --desk-on-ink: #f8fbff;
+  --desk-muted-on-ink: #c6d4e2;
+  --desk-divider: #45586a;
   color-scheme: light;
 
   --color-canvas: #f5f7fb;

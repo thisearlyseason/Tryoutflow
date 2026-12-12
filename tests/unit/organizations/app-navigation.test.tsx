@@ -35,7 +35,12 @@ describe('role-aware application navigation', () => {
       organizationSlug: 'badlands',
     });
 
-    expect(groups.map(({ label }) => label)).toEqual(['Overview', 'Operations', 'Organization']);
+    expect(groups.map(({ label }) => label)).toEqual([
+      'Overview',
+      'Operations',
+      'Athletes',
+      'Organization',
+    ]);
     expect(flattenNavigation(groups)).toEqual(
       expect.arrayContaining([
         expect.objectContaining({ label: 'Home', href: '/app/badlands/home' }),
@@ -79,13 +84,35 @@ describe('role-aware application navigation', () => {
 
     expect(items).toEqual([
       expect.objectContaining({
-        label: 'Check-in',
+        label: 'Check-in · Assigned event',
         href: `/app/badlands/tryouts/${tryoutId}/check-in`,
       }),
     ]);
     expect(items).not.toEqual(
       expect.arrayContaining([expect.objectContaining({ label: 'Billing' })]),
     );
+  });
+
+  it('distinguishes two desks with the same event name and omits unrelated events', () => {
+    const ids = ['a', 'b'];
+    const groups = buildAppNavigation({
+      authorization: authorization({
+        organizationRole: 'member',
+        assignments: ids.map((tryoutId) => ({
+          role: 'checkin',
+          scope: { kind: 'tryout', tryoutId },
+        })),
+      }),
+      organizationSlug: 'badlands',
+      assignedEvents: [
+        ...ids.map((id) => ({ id, name: 'Fall tryouts' })),
+        { id: 'outside', name: 'Private event' },
+      ],
+    });
+    expect(flattenNavigation(groups).map((item) => item.label)).toEqual([
+      'Check-in · Fall tryouts (event 1)',
+      'Check-in · Fall tryouts (event 2)',
+    ]);
   });
 
   it('renders organization identity, role, grouped desktop navigation, and mobile controls', () => {
@@ -160,6 +187,26 @@ describe('role-aware application navigation', () => {
     const fallback = document.querySelector('.app-organization [aria-hidden="true"]');
     expect(fallback).toHaveTextContent('TF');
     expect(fallback).not.toHaveAttribute('role');
+  });
+
+  it('keeps check-in desks ahead of scouting tools on a volunteer’s phone', () => {
+    const groups = buildAppNavigation({
+      authorization: authorization({
+        organizationRole: 'member',
+        assignments: [{ role: 'checkin', scope: { kind: 'tryout', tryoutId } }],
+      }),
+      organizationSlug: 'badlands',
+      hasScoutingAccess: true,
+      assignedEvents: [{ id: tryoutId, name: 'U15' }],
+    });
+    render(
+      <MobileNav
+        groups={groups}
+        organization={{ name: 'Club', slug: 'badlands' }}
+        roleLabel="Check-in"
+      />,
+    );
+    expect(screen.getAllByRole('link')[0]).toHaveTextContent('Check-in · U15');
   });
 
   it('groups secondary mobile destinations without presenting category numbers as workflow steps', async () => {

@@ -31,11 +31,11 @@ const content: Record<EvaluationSaveStatus, { label: string; detail: string }> =
   saving: { label: 'Saving to server', detail: 'Your draft is being checked and stored.' },
   saved_device: {
     label: 'Saved on device',
-    detail: 'This draft is durable on this device and queued for server confirmation.',
+    detail: 'Your draft is stored here. It can be completed after the server confirms the save.',
   },
   needs_attention: {
     label: 'Sync needs attention',
-    detail: 'Your device draft is retained. Review the conflict or access change before retrying.',
+    detail: 'Your draft is still on this device. Review the issue below before trying again.',
   },
   completing: {
     label: 'Completing evaluation',
@@ -94,7 +94,7 @@ export function EvaluationSaveState({
   const message = content[state];
   const accent =
     state === 'saved'
-      ? 'border-[var(--color-performance)]'
+      ? 'border-[var(--color-success)]'
       : state === 'conflict' ||
           state === 'forbidden' ||
           state === 'invalid_context' ||
@@ -115,7 +115,7 @@ export function EvaluationSaveState({
           ? 'assertive'
           : 'polite'
       }
-      className={`min-w-0 border-l-4 ${accent} pl-3`}
+      className={`evaluation-save-status min-w-0 border-l-4 ${accent} pl-3`}
       role="status"
     >
       <p className="font-bold">{message.label}</p>

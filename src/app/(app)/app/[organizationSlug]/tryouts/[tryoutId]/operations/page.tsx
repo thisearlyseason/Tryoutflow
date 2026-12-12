@@ -1,6 +1,5 @@
 import { NoticeDelivery } from '@/modules/talent/ui/notice-delivery';
-import { notFound } from 'next/navigation';
-import { loadTalent } from '@/modules/talent/application/workspace';
+import { loadEventOperations } from '@/modules/talent/application/event-operations';
 import { EditRecord } from '@/modules/talent/ui/record-form';
 import type { Field } from '@/modules/talent/ui/record-form';
 import { options, pickValues } from '@/modules/talent/ui/fields';
@@ -10,25 +9,8 @@ export default async function Page({
   params: Promise<{ organizationSlug: string; tryoutId: string }>;
 }) {
   const { organizationSlug: slug, tryoutId } = await params;
-  const w = await loadTalent(slug);
-  const c = w.current;
-  if (!['owner', 'administrator'].includes(c.authorization.organizationRole)) notFound();
-  const event = w.tryouts.find((t) => t.id === tryoutId);
-  if (!event) notFound();
-  const [notices, fees] = await Promise.all([
-    c.client
-      .from('event_notices')
-      .select('*')
-      .eq('organization_id', c.organization.id)
-      .eq('tryout_id', tryoutId)
-      .order('created_at', { ascending: false }),
-    c.client
-      .from('event_fees')
-      .select('*')
-      .eq('organization_id', c.organization.id)
-      .eq('tryout_id', tryoutId),
-  ]);
-  if (notices.error || fees.error) throw new Error('Event operations could not load.');
+  const { event, athletes, notices, fees } = await loadEventOperations(slug, tryoutId);
+  const athleteNames = new Map(athletes.map((a) => [a.id, `${a.given_name} ${a.family_name}`]));
   const nd = { tryout_id: tryoutId, title: '', body: '', category: 'update', status: 'draft' };
   const nf: Field[] = [
     { name: 'title', label: 'Notice title', required: true },
@@ -72,7 +54,7 @@ export default async function Page({
       label: 'Athlete',
       type: 'select',
       required: true,
-      options: w.athletes.map((a) => ({ value: a.id, label: `${a.given_name} ${a.family_name}` })),
+      options: Array.from(athleteNames, ([value, label]) => ({ value, label })),
     },
     { name: 'description', label: 'Charge description', required: true },
     { name: 'currency', label: 'Currency (CAD, USD, etc.)', required: true },
@@ -107,7 +89,7 @@ export default async function Page({
         Published notices appear in linked participants’ portals. Publishing here does not send an
         email.
       </p>
-      {notices.data.map((n) => (
+      {notices.map((n) => (
         <article className="talent-card" key={n.id}>
           <h3>{n.title}</h3>
           <p>
@@ -139,11 +121,10 @@ export default async function Page({
         Record confirmed offline transactions with their receipt references. This ledger does not
         charge a card or initiate a refund.
       </p>
-      {fees.data.map((f) => (
+      {fees.map((f) => (
         <article className="talent-card" key={f.id}>
           <h3>
-            {w.athletes.find((a) => a.id === f.athlete_id)?.given_name}{' '}
-            {w.athletes.find((a) => a.id === f.athlete_id)?.family_name} · {f.description}
+            {athleteNames.get(f.athlete_id) ?? 'Athlete unavailable'} · {f.description}
           </h3>
           <p>
             {f.currency} {(f.amount_cents / 100).toFixed(2)} charged · balance{' '}

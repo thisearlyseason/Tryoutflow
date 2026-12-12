@@ -51,3 +51,31 @@ The existing full browser suite exercises onboarding, rubric configuration, guar
 These are local implementation and test results. Migration `202609150138` was applied only to the existing local database. Its pre-existing migration ledger drift was not reset or marked repaired. A release must reconcile the actual target schema and apply the pending migrations, including the Athlete Profile average RPC, through the normal release process. No production database, website, payment provider or messaging provider was modified.
 
 The current rubric editor retains its existing 1–5 and 1–10 persistence contract. The reusable radar chart additionally accepts 0–100 data; this visual work does not expand the database scale contract or replace the scoring engine.
+
+## December 9 update — assigned staff and family recovery
+
+- Staff navigation uses event names returned by the signed-in, organization-scoped tryout query. Only active assignments contribute destinations. If a name is unavailable, the link uses “Assigned event” with a number when needed. Configuration access remains unchanged for reviewers.
+- The family portal verifies the linked workspace first. Offers, session schedules, and additional registration options then load independently. A failed section offers a read-only retry that refreshes the route and preserves unaffected client state.
+- Non-owners receive guidance to contact their organization owner for billing changes. Store purchases and restoration remain owner-managed.
+- The mobile layout fixture at `/staff-recovery` shows two assigned desks with synthetic data. For regression coverage, run the organization navigation tests, the participant recovery tests, and the native workspace and billing suites. A fixture run does not verify production permissions, provider transactions, or physical devices.
+
+## Event desk and navigation
+
+- Organization home distinguishes a confirmed first event, one draft or published event, several open events, and a completed season. Only a single open event gets a suggested next action. The action comes from the same saved journey used on the event overview. If the recommendation cannot load, the event overview remains available. Missing data must never imply a first event.
+- Members see destinations derived from their authorized assignments and scouting access. Mobile primary actions prioritize operational work. All remaining authorized destinations, including owner billing, remain in More. Imports and duplicate review live in the athlete directory under Directory tools.
+- The overview keeps completed stages available through expandable summaries. Event review, roster finalization, export, and communication retain their existing permissions and routes.
+- Synthetic layout previews in the mobile layout fixture are available at `/app/local/home`, `/app/local/home/returning`, and `/app/local/home/choose`. These routes belong only to the fixture. Production visual baselines require a separate run with the deterministic database and the documented visual regression process.
+
+The [Event desk design guide](event-desk-design.md) records the visual treatment for the dashboard, tryout overview, check-in, scorecard, and roster review.
+
+## Event operations and evaluator resumption
+
+Event notices and fees now read the requested event, the authorized athlete selector, that event’s notices, and that event’s ledger. The selector still includes athletes who have not registered for the event. Each event read is scoped to the organization. The existing talent entitlement, membership, manager-role, and database access checks remain in place. A read error must not display a zero balance or a misleading empty ledger.
+
+The repeatable comparison in `tests/unit/talent/event-operations.test.ts` uses 2,400 synthetic athletes and 3,600 synthetic performance results. The previous read path issued 16 data requests and returned 382,249 serialized JSON bytes. The event-specific loader issued 6 and returned 134,774 bytes. These figures exclude common authorization reads, network headers, and compression. They measure fixture data volume, not production latency. The test also checks that an event ledger with more than 1,000 entries includes its later page.
+
+The evaluator session suggests the single unfinished, assigned scorecard when one exists. Otherwise it follows the assigned queue. It does not open or save a scorecard automatically. Completed and locked scorecards are excluded. Device-only and server-confirmed saves remain distinct.
+
+In a local Chrome layout fixture, the dashboard’s onboarding photo transferred 27,978 encoded response bytes on a 1440 px first-event view. At 390 px it made no request. Returning views at both sizes also made no request. The existing image loading behavior was retained.
+
+The local evaluation fixture passed the conflict and offline recovery browser test with an emulated iPhone in WebKit and an emulated Pixel in Chrome. The test verifies that a device-saved scorecard survives reload and that reconnecting sends one mutation before the interface confirms a server save. Physical-device behavior and production response times remain unmeasured.

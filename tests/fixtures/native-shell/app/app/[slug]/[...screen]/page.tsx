@@ -54,6 +54,8 @@ export default async function Page({ params }: { params: Promise<{ screen: strin
         <OrganizationCommandCenter
           organizationSlug="local"
           showManagementActions
+          activity={{ tryouts: [], athletes: [] }}
+          openEvents={[]}
           projection={projection}
         />
       ) : (

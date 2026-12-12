@@ -41,8 +41,12 @@ export function MobileNav({
   }
   if (!groups || !organization || !roleLabel) return null;
   const items = flattenNavigation(groups);
-  const billingItem = items.find(({ href }) => href.endsWith('/organization/billing'));
-  const primaryItems = items.slice(0, 3);
+  const priority = groups.some((group) => group.id === 'overview')
+    ? ['home', 'tryouts', 'athletes']
+    : ['evaluate', 'check-in', 'live', 'rankings', 'scouting', 'performance', 'rosters', 'reports'];
+  const primaryItems = priority
+    .flatMap((segment) => items.filter((item) => item.href.endsWith('/' + segment)))
+    .slice(0, 3);
   const primaryHrefs = new Set(primaryItems.map(({ href }) => href));
   const moreGroups = groups
     .map((group) => ({
@@ -59,11 +63,6 @@ export function MobileNav({
           <strong>{organization.name}</strong>
           <small>{roleLabel}</small>
         </span>
-        {billingItem ? (
-          <Link className="mobile-upgrade-link" href={billingItem.href} prefetch={false}>
-            Upgrade &amp; billing
-          </Link>
-        ) : null}
       </div>
       <div className="mobile-nav-bar">
         {primaryItems.map((item) => (

@@ -1,12 +1,8 @@
-import { loadWorkspaceNavigation } from '@/modules/organizations/application/team-workspaces';
+import { loadWorkspaceShell } from '@/modules/organizations/application/workspace-shell';
 import { WorkspaceSwitcher } from '@/modules/organizations/components/workspace-switcher';
 import type { ReactNode } from 'react';
 import { AppShell } from '@/components/layout/app-shell';
-import { requireOrganizationRouteContext } from '@/modules/organizations/application/organization-route-context';
-import {
-  buildAppNavigation,
-  describeAppRole,
-} from '@/modules/organizations/components/app-navigation-model';
+import { describeAppRole } from '@/modules/organizations/components/app-navigation-model';
 
 export default async function OrganizationLayout({
   children,
@@ -16,20 +12,14 @@ export default async function OrganizationLayout({
   params: Promise<{ organizationSlug: string }>;
 }) {
   const { organizationSlug } = await params;
-  const { organization, authorization, client } =
-    await requireOrganizationRouteContext(organizationSlug);
-  const { data: hasScoutingAccess } = await client.rpc('can_use_talent', {
-    p_organization_id: organization.id,
-  });
-  const workspaces = await loadWorkspaceNavigation(client, organization.id);
+  const {
+    current: { organization, authorization },
+    navigation,
+    workspaces,
+  } = await loadWorkspaceShell(organizationSlug);
   return (
     <AppShell
-      navigation={buildAppNavigation({
-        authorization,
-        organizationSlug: organization.slug,
-        hasScoutingAccess: !!hasScoutingAccess,
-        isTeamWorkspace: workspaces.isTeam,
-      })}
+      navigation={navigation}
       organization={organization}
       roleLabel={describeAppRole(authorization)}
     >

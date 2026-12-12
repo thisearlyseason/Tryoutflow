@@ -10,7 +10,7 @@ const groups = [
     paths: ['registration', 'eligibility', 'stations', 'staff', 'sessions', 'setup'],
   },
   { label: 'Run event', paths: ['live', 'coverage', 'check-in'] },
-  { label: 'Make decisions', paths: ['rankings', 'scenarios', 'rosters', 'reports', 'compare'] },
+  { label: 'Review athletes', paths: ['rankings', 'scenarios', 'rosters', 'reports', 'compare'] },
   { label: 'Communicate', paths: ['operations', 'messages'] },
 ];
 export function EventNavigation({ base, links }: { base: string; links: string[][] }) {
@@ -29,7 +29,7 @@ export function EventNavigation({ base, links }: { base: string; links: string[]
             key={g.label}
             prefetch={false}
             aria-current={g === current ? 'true' : undefined}
-            href={`${base}/${links.find(([path]) => g.paths.includes(path ?? ''))![0]}`}
+            href={`${base}/${g.paths.find((path) => links.some(([allowed]) => allowed === path))}`}
           >
             {g.label}
           </Link>

@@ -480,7 +480,10 @@ test('isolated owner completes the branded tryout journey and removes the logo c
         `${baseURL}/app/${scenario.organizationSlug}/evaluate`,
         'evaluator workspace navigation RSC request',
       );
-      await evaluationPage.getByRole('link', { name: 'Evaluate' }).click();
+      await evaluationPage
+        .getByRole('main')
+        .getByRole('link', { name: 'Evaluate', exact: true })
+        .click();
       await expect(
         evaluationPage.getByRole('heading', { name: 'Your assigned sessions', level: 1 }),
       ).toBeVisible();

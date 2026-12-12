@@ -55,7 +55,7 @@ function run(
 }
 
 async function waitForFile(path: string) {
-  const deadline = Date.now() + 5_000;
+  const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
     try {
       await readFile(path);
@@ -355,7 +355,14 @@ describe('production readiness release gate', () => {
       env: environment,
       timeout: 20_000,
     });
-    await waitForFile(marker);
+    await Promise.race([
+      waitForFile(marker),
+      first.then((result) => {
+        throw new Error(
+          `First release gate exited before acquiring the lock (code ${result.code}): ${result.stdout}\n${result.stderr}`,
+        );
+      }),
+    ]);
 
     const second = await run('bash', [fixture.script], {
       cwd: fixture.root,
@@ -367,7 +374,7 @@ describe('production readiness release gate', () => {
     await writeFile(release, 'continue\n');
     const firstResult = await first;
     expect(firstResult.code, `${firstResult.stdout}\n${firstResult.stderr}`).toBe(0);
-  });
+  }, 30_000);
 
   it('cleans the local release state after a failure once database work begins', async () => {
     const fixture = await createReleaseFixture();

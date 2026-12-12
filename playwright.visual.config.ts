@@ -26,6 +26,7 @@ const origin = `http://127.0.0.1:${port}`;
 
 export default defineConfig({
   testDir: './tests/e2e/visual',
+  globalSetup: './tests/e2e/visual/session-setup.ts',
   fullyParallel: false,
   workers: 1,
   forbidOnly: true,

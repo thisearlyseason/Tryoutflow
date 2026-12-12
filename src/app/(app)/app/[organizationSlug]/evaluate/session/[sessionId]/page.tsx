@@ -19,6 +19,9 @@ export default async function EvaluatorSessionPage({
   ).length;
   const basePath = `/app/${organizationSlug}/evaluate/session/${sessionId}`;
   const nextIncomplete = firstIncompleteAssignedAthlete(athletes, evaluations);
+  const resumeDraft = evaluations.some(
+    (e) => e.registrationId === nextIncomplete && (e.state === 'draft' || e.state === 'reopened'),
+  );
   return (
     <section aria-labelledby="evaluator-session-heading" className="grid min-w-0 gap-6">
       <header>
@@ -34,7 +37,11 @@ export default async function EvaluatorSessionPage({
           href={nextIncomplete ? `${basePath}/athletes/${nextIncomplete}` : `${basePath}/progress`}
           prefetch={false}
         >
-          {nextIncomplete ? 'Continue scoring' : 'Review completed session'}
+          {nextIncomplete
+            ? resumeDraft
+              ? 'Resume unfinished scorecard'
+              : 'Continue scoring'
+            : 'Review completed session'}
         </Link>
         <Link
           className="min-h-[44px] rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-5 font-bold"

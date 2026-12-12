@@ -3,9 +3,16 @@ import { headers } from 'next/headers';
 
 import { AthletePager } from '../../../../../src/modules/evaluations/ui/athlete-pager';
 import { issueAuthoritativeSnapshotProof } from '../../../../../src/modules/evaluations/application/issue-authoritative-snapshot-proof';
-import { EvaluationForm } from '../../../../../src/modules/evaluations/ui/evaluation-form';
+import {
+  EvaluationForm,
+  type EvaluationDraftInput,
+} from '../../../../../src/modules/evaluations/ui/evaluation-form';
 import { SynchronizedEvaluationForm } from '../../../../../src/modules/evaluations/ui/synchronized-evaluation-form';
-import { readAuthoritativeEvaluationId } from '../../lib/authoritative-evaluation-state';
+import {
+  readAuthoritativeEvaluationId,
+  readFixtureDraft,
+  writeFixtureDraft,
+} from '../../lib/authoritative-evaluation-state';
 
 const athletes = [
   {
@@ -103,7 +110,11 @@ export default async function EvaluationFixturePage({
         })
       : undefined;
 
-  async function onSave(input: { note?: string; expectedVersion: number }) {
+  async function onSave(
+    input: Pick<EvaluationDraftInput, 'scores' | 'note' | 'flags' | 'noteTagIds'> & {
+      expectedVersion: number;
+    },
+  ) {
     'use server';
     if (
       registrationId === athletes[1]?.registrationId &&
@@ -111,6 +122,15 @@ export default async function EvaluationFixturePage({
     ) {
       return { outcome: 'conflict' as const };
     }
+    writeFixtureDraft(registrationId, engine, fixtureRun, {
+      evaluationId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
+      version: input.expectedVersion + 1,
+      state: 'draft',
+      scores: input.scores,
+      note: input.note,
+      noteTagIds: input.noteTagIds,
+      flags: input.flags,
+    });
     return {
       outcome: 'saved' as const,
       evaluationId: 'ffffffff-ffff-4fff-8fff-ffffffffffff',
@@ -167,7 +187,14 @@ export default async function EvaluationFixturePage({
           }}
           categories={categories}
           draftCacheKey={`fixture:${registrationId}`}
-          initialDraft={{ evaluationId: null, version: 0, state: 'draft', scores: [] }}
+          initialDraft={
+            readFixtureDraft(registrationId, engine, fixtureRun) ?? {
+              evaluationId: null,
+              version: 0,
+              state: 'draft',
+              scores: [],
+            }
+          }
           noteTags={[
             { id: '11111111-1111-4111-8111-111111111111', label: 'Quick feet' },
             { id: '22222222-2222-4222-8222-222222222222', label: 'Good awareness' },
