@@ -1,5 +1,4 @@
 import Link from 'next/link';
-import Image from 'next/image';
 import { SummaryCounts } from '../../../components/ui/summary-counts';
 import { LinkButton } from '../../../components/ui/link-button';
 import type { OrganizationDashboardProjection } from '../application/onboarding-progress';
@@ -84,16 +83,7 @@ export function OrganizationCommandCenter({
             </div>
           )}
         </div>
-        {first && (
-          <div className="desk-art">
-            <Image
-              src="/images/team-training.jpg"
-              alt=""
-              fill
-              sizes="(min-width: 900px) 32vw, 0px"
-            />
-          </div>
-        )}
+        {first && <div className="desk-art" aria-hidden="true" />}
       </header>
       {!first && projection && (
         <SummaryCounts

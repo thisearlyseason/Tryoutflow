@@ -994,11 +994,8 @@
   color: var(--desk-ink);
 }
 .desk-art {
-  position: relative;
   width: 32%;
-}
-.desk-art img {
-  object-fit: cover;
+  background: center / cover no-repeat url('/images/team-training.jpg');
 }
 .desk-list {
   display: grid;
