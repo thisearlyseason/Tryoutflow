@@ -96,7 +96,6 @@ export function CheckinWorkspace({
   }[];
   initialQuery?: string;
 }) {
-  const [query, setQuery] = useState(initialQuery);
   const [results, setResults] = useState<CheckinSearchResult[] | null>(null);
   const [message, setMessage] = useState('Search for a registration to begin.');
   const [operation, setOperation] = useState<'checkin' | 'search' | null>(null);
@@ -107,7 +106,7 @@ export function CheckinWorkspace({
   const inFlightRequests = useRef(new Set<string>());
   const searchInFlight = useRef(false);
 
-  function runSearch() {
+  function runSearch(query: string) {
     const bounded = query.trim();
     if (bounded.length < 2 || bounded.length > 120) {
       setMessage('Enter between 2 and 120 characters.');
@@ -222,10 +221,15 @@ export function CheckinWorkspace({
 
   return (
     <div className="sport-day-workspace grid min-w-0 gap-5 rounded-[var(--radius-surface)] bg-[var(--color-canvas)] p-4 text-[var(--color-text)] shadow-[var(--shadow-raised)] sm:p-6">
-      <div
+      <form
+        onSubmit={(event) => {
+          event.preventDefault();
+          const value = new FormData(event.currentTarget).get('query');
+          if (typeof value === 'string') runSearch(value);
+        }}
         aria-busy={operation === 'search'}
         aria-label="Registration search"
-        className="rounded-[var(--radius-surface)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-surface)]"
+        className="arrival-search rounded-[var(--radius-surface)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-4 shadow-[var(--shadow-surface)]"
         role="search"
       >
         <label className="block font-bold" htmlFor="checkin-search">
@@ -240,25 +244,24 @@ export function CheckinWorkspace({
             className="min-h-[44px] min-w-0 flex-1 rounded-lg border border-[var(--color-border)] px-3"
             id="checkin-search"
             maxLength={120}
-            onChange={(event) => setQuery(event.target.value)}
+            name="query"
+            defaultValue={initialQuery}
             placeholder={`${FIELD_EXAMPLES.athleteGivenName} ${FIELD_EXAMPLES.athleteFamilyName}`}
             style={{ minHeight: 44 }}
-            value={query}
           />
           <Button
             className="px-5"
             disabled={pending}
             onClick={(event) => {
-              if (event.detail > 1) return;
-              runSearch();
+              if (event.detail > 1) event.preventDefault();
             }}
             style={{ minHeight: 44 }}
-            type="button"
+            type="submit"
           >
             {operation === 'search' ? 'Searching…' : 'Search'}
           </Button>
         </div>
-      </div>
+      </form>
       {placements.length > 0 ? (
         <div className="grid gap-3 rounded-xl border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:grid-cols-2">
           <label className="grid gap-1 font-bold">
@@ -313,11 +316,7 @@ export function CheckinWorkspace({
                 <div className="min-w-0">
                   <h3 className="break-words font-bold">{result.athleteName}</h3>
                   <p className="break-words text-sm text-[var(--color-text-muted)]">
-                    {result.guardianName} · {result.divisionName} · {result.registrationId}
-                  </p>
-                  <p className="mt-1 text-sm">
-                    {result.tryoutNumber ? `#${result.tryoutNumber}` : 'Number not assigned'} ·{' '}
-                    {result.status.replace('_', ' ')}
+                    {[result.guardianName, result.divisionName].filter(Boolean).join(' · ')}
                   </p>
                   <div className="mt-2">
                     <StatusBadge
@@ -329,9 +328,16 @@ export function CheckinWorkspace({
                             : 'warning'
                       }
                     >
-                      {result.status.replace('_', ' ')}
+                      {result.tryoutNumber === null
+                        ? 'Number not assigned'
+                        : `#${result.tryoutNumber}`}{' '}
+                      · {result.status.replace('_', ' ')}
                     </StatusBadge>
                   </div>
+                  <details className="registration-reference">
+                    <summary>Registration ID</summary>
+                    <code>{result.registrationId}</code>
+                  </details>
                 </div>
               </div>
               <FeedbackButton

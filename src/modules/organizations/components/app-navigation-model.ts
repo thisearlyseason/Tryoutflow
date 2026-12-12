@@ -26,31 +26,18 @@ function uniqueTryouts(authorization: AuthorizationContext, roles: readonly stri
   ];
 }
 
-function scopedItem(
-  organizationSlug: string,
-  tryoutId: string,
-  segment: string,
-  label: string,
-  icon: NavigationIcon,
-): NavigationItem {
-  return {
-    label,
-    href: `/app/${organizationSlug}/tryouts/${tryoutId}/${segment}`,
-    accessibleLabel: `${label} for tryout ${tryoutId}`,
-    icon,
-  };
-}
-
 export function buildAppNavigation({
   authorization,
   organizationSlug,
   hasScoutingAccess = false,
   isTeamWorkspace = false,
+  assignedEvents = [],
 }: {
   authorization: AuthorizationContext;
   organizationSlug: string;
   hasScoutingAccess?: boolean;
   isTeamWorkspace?: boolean;
+  assignedEvents?: readonly { id: string; name: string }[];
 }): NavigationGroup[] {
   const base = `/app/${organizationSlug}`;
   const managesOrganization =
@@ -69,14 +56,20 @@ export function buildAppNavigation({
         label: 'Operations',
         items: [
           { href: `${base}/tryouts`, label: 'Tryouts', icon: 'tryouts' },
-          { href: `${base}/athletes`, label: 'Athletes', icon: 'athletes' },
-          { href: `${base}/scouting`, label: 'Scouting', icon: 'evaluate' },
-          { href: `${base}/performance`, label: 'Performance', icon: 'reports' },
           { href: `${base}/evaluators`, label: 'Evaluators', icon: 'evaluate' },
           { href: `${base}/reports`, label: 'Reports', icon: 'reports' },
           ...(authorization.assignments.some(({ role }) => role === 'evaluator')
             ? [{ href: `${base}/evaluate`, label: 'Evaluate', icon: 'evaluate' as const }]
             : []),
+        ],
+      },
+      {
+        id: 'people',
+        label: 'Athletes',
+        items: [
+          { href: `${base}/athletes`, label: 'Athletes', icon: 'athletes' },
+          { href: `${base}/scouting`, label: 'Scouting', icon: 'evaluate' },
+          { href: `${base}/performance`, label: 'Performance', icon: 'reports' },
         ],
       },
       {
@@ -119,6 +112,25 @@ export function buildAppNavigation({
   const directorTryouts = uniqueTryouts(authorization, ['director']);
   const reviewerTryouts = uniqueTryouts(authorization, ['reviewer']);
   const checkinTryouts = uniqueTryouts(authorization, ['checkin']);
+  const ids = [...new Set([...checkinTryouts, ...directorTryouts, ...reviewerTryouts])].sort();
+  const names = new Map(assignedEvents.map(({ id, name }) => [id, name.trim()]));
+  function scopedItem(
+    tryoutId: string,
+    segment: string,
+    action: string,
+    icon: NavigationIcon,
+  ): NavigationItem {
+    const name = names.get(tryoutId);
+    const number = ids.indexOf(tryoutId) + 1;
+    const event = name
+      ? ids.filter((id) => names.get(id) === name).length > 1
+        ? `${name} (event ${number})`
+        : name
+      : ids.length === 1
+        ? 'Assigned event'
+        : `Assigned event ${number}`;
+    return { label: `${action} · ${event}`, href: `${base}/tryouts/${tryoutId}/${segment}`, icon };
+  }
   const items: NavigationItem[] = [
     ...(hasScoutingAccess
       ? [
@@ -130,20 +142,18 @@ export function buildAppNavigation({
     ...(evaluator
       ? [{ href: `${base}/evaluate`, label: 'Evaluate', icon: 'evaluate' as const }]
       : []),
-    ...checkinTryouts.map((tryoutId) =>
-      scopedItem(organizationSlug, tryoutId, 'check-in', 'Check-in', 'tryouts'),
-    ),
+    ...checkinTryouts.map((tryoutId) => scopedItem(tryoutId, 'check-in', 'Check-in', 'tryouts')),
     ...directorTryouts.flatMap((tryoutId) => [
-      scopedItem(organizationSlug, tryoutId, 'live', 'Live', 'home'),
-      scopedItem(organizationSlug, tryoutId, 'staff', 'Staff', 'organization'),
-      scopedItem(organizationSlug, tryoutId, 'rankings', 'Rankings', 'reports'),
-      scopedItem(organizationSlug, tryoutId, 'rosters', 'Rosters', 'athletes'),
-      scopedItem(organizationSlug, tryoutId, 'reports', 'Reports', 'reports'),
+      scopedItem(tryoutId, 'live', 'Live', 'home'),
+      scopedItem(tryoutId, 'staff', 'Staff', 'organization'),
+      scopedItem(tryoutId, 'rankings', 'Rankings', 'reports'),
+      scopedItem(tryoutId, 'rosters', 'Rosters', 'athletes'),
+      scopedItem(tryoutId, 'reports', 'Reports', 'reports'),
     ]),
     ...reviewerTryouts.flatMap((tryoutId) => [
-      scopedItem(organizationSlug, tryoutId, 'rankings', 'Rankings', 'reports'),
-      scopedItem(organizationSlug, tryoutId, 'rosters', 'Rosters', 'athletes'),
-      scopedItem(organizationSlug, tryoutId, 'reports', 'Reports', 'reports'),
+      scopedItem(tryoutId, 'rankings', 'Rankings', 'reports'),
+      scopedItem(tryoutId, 'rosters', 'Rosters', 'athletes'),
+      scopedItem(tryoutId, 'reports', 'Reports', 'reports'),
     ]),
   ];
   const seen = new Set<string>();

@@ -85,7 +85,7 @@ describe('least-privileged organization route context', () => {
     const { rerender } = render(
       <OrganizationNavigation authorization={scopedDirector} organizationSlug="badlands" />,
     );
-    expect(screen.getByRole('link', { name: `Staff for tryout ${tryoutId}` })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Staff · Assigned event' })).toHaveAttribute(
       'href',
       `/app/badlands/tryouts/${tryoutId}/staff`,
     );
@@ -103,7 +103,7 @@ describe('least-privileged organization route context', () => {
       'href',
       '/app/badlands/organization/integrations',
     );
-    expect(screen.queryByRole('link', { name: /Staff for tryout/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Staff ·/ })).not.toBeInTheDocument();
   });
 
   it('gives an actively assigned evaluator a discoverable scoring destination only', () => {
@@ -113,12 +113,12 @@ describe('least-privileged organization route context', () => {
       '/app/badlands/evaluate',
     );
     expect(screen.queryByRole('link', { name: 'Athletes' })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Staff for tryout/ })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /^Staff ·/ })).not.toBeInTheDocument();
   });
 
   it('gives an actively assigned reviewer the exact tryout report destination without organization reports', () => {
     render(<OrganizationNavigation authorization={scopedReviewer} organizationSlug="badlands" />);
-    expect(screen.getByRole('link', { name: `Reports for tryout ${tryoutId}` })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Reports · Assigned event' })).toHaveAttribute(
       'href',
       `/app/badlands/tryouts/${tryoutId}/reports`,
     );

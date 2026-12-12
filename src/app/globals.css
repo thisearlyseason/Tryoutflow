@@ -642,7 +642,7 @@ textarea {
 
 .onboarding-list {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
   gap: var(--space-2);
   margin: var(--space-5) 0 0;
   padding: 0;

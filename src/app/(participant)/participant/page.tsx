@@ -3,6 +3,7 @@ import { redirect } from 'next/navigation';
 import { createServerSupabaseClient } from '@/infrastructure/supabase/server';
 import { CorrectionForm, OfferResponse } from '@/modules/talent/ui/participant-forms';
 import { PrintReport } from '@/modules/talent/ui/report-actions';
+import { PanelUnavailable } from '@/modules/talent/ui/panel-unavailable';
 type Person = {
   organization_id: string;
   athlete_id: string;
@@ -47,8 +48,11 @@ export default async function Page() {
   if (!user) redirect('/sign-in?next=/participant');
   const { data, error } = await client.rpc('participant_workspace');
   if (error) throw new Error('Participant information could not load.');
-  const offerResult = await client.rpc('participant_offers');
-  if (offerResult.error) throw new Error('Offer responses could not load.');
+  const [offerResult, scheduleResult, optionResult] = await Promise.all([
+    client.rpc('participant_offers'),
+    client.rpc('participant_schedule'),
+    client.rpc('participant_registration_options'),
+  ]);
   const offers = (offerResult.data ?? []) as {
     organization_id: string;
     scenario_id: string;
@@ -58,12 +62,6 @@ export default async function Page() {
     response: string;
     due_on: string | null;
   }[];
-  const [scheduleResult, optionResult] = await Promise.all([
-    client.rpc('participant_schedule'),
-    client.rpc('participant_registration_options'),
-  ]);
-  if (scheduleResult.error || optionResult.error)
-    throw new Error('Schedule or registration options could not load.');
   const schedule = (scheduleResult.data ?? []) as {
     organization_id: string;
     athlete_id: string;
@@ -145,31 +143,35 @@ export default async function Page() {
           </div>
           <section className="talent-card">
             <h3>Session schedule</h3>
-            {schedule
-              .filter(
-                (s) => s.organization_id === p.organization_id && s.athlete_id === p.athlete_id,
-              )
-              .map((s, i) => (
-                <p key={i}>
-                  <strong>
-                    {s.event}: {s.session}
-                  </strong>
-                  <br />
-                  {new Date(s.starts_at).toLocaleString('en-CA', {
-                    timeZone: s.timezone,
-                    dateStyle: 'medium',
-                    timeStyle: 'short',
-                  })}{' '}
-                  –{' '}
-                  {new Date(s.ends_at).toLocaleTimeString('en-CA', {
-                    timeZone: s.timezone,
-                    timeStyle: 'short',
-                  })}{' '}
-                  ({s.timezone})<br />
-                  {s.group || 'Group not assigned'} ·{' '}
-                  {s.checked_in ? 'Checked in' : 'Check in with event staff'}
-                </p>
-              ))}
+            {scheduleResult.error ? (
+              <PanelUnavailable label="Session schedule" />
+            ) : (
+              schedule
+                .filter(
+                  (s) => s.organization_id === p.organization_id && s.athlete_id === p.athlete_id,
+                )
+                .map((s, i) => (
+                  <p key={i}>
+                    <strong>
+                      {s.event}: {s.session}
+                    </strong>
+                    <br />
+                    {new Date(s.starts_at).toLocaleString('en-CA', {
+                      timeZone: s.timezone,
+                      dateStyle: 'medium',
+                      timeStyle: 'short',
+                    })}{' '}
+                    –{' '}
+                    {new Date(s.ends_at).toLocaleTimeString('en-CA', {
+                      timeZone: s.timezone,
+                      timeStyle: 'short',
+                    })}{' '}
+                    ({s.timezone})<br />
+                    {s.group || 'Group not assigned'} ·{' '}
+                    {s.checked_in ? 'Checked in' : 'Check in with event staff'}
+                  </p>
+                ))
+            )}
             <p>Follow published event updates for arrival and equipment instructions.</p>
           </section>
           <details className="talent-editor">
@@ -178,35 +180,45 @@ export default async function Page() {
               Reuse this athlete’s name and birth date. Review current questions and consent before
               submitting; event availability is checked on the registration page.
             </p>
-            {registrationOptions
+            {optionResult.error ? (
+              <PanelUnavailable label="Registration options" />
+            ) : (
+              registrationOptions
+                .filter(
+                  (o) => o.organization_id === p.organization_id && o.athlete_id === p.athlete_id,
+                )
+                .map((o) => (
+                  <p key={o.slug}>
+                    <Link href={`/register/${o.slug}?athlete=${p.athlete_id}`}>{o.name}</Link>
+                  </p>
+                ))
+            )}
+          </details>
+          <h3>Offers and next steps</h3>
+          {offerResult.error ? (
+            <PanelUnavailable label="Offers" />
+          ) : (
+            offers
               .filter(
                 (o) => o.organization_id === p.organization_id && o.athlete_id === p.athlete_id,
               )
               .map((o) => (
-                <p key={o.slug}>
-                  <Link href={`/register/${o.slug}?athlete=${p.athlete_id}`}>{o.name}</Link>
-                </p>
-              ))}
-          </details>
-          <h3>Offers and next steps</h3>
-          {offers
-            .filter((o) => o.organization_id === p.organization_id && o.athlete_id === p.athlete_id)
-            .map((o) => (
-              <article className="talent-card" key={o.scenario_id}>
-                <h4>{o.team}</h4>
-                <p>
-                  {o.role} · {o.response} · due {o.due_on || 'not specified'}
-                </p>
-                {o.response === 'pending' &&
-                  (!o.due_on || o.due_on >= new Date().toISOString().slice(0, 10)) && (
-                    <OfferResponse
-                      organizationId={o.organization_id}
-                      scenarioId={o.scenario_id}
-                      athleteId={o.athlete_id}
-                    />
-                  )}
-              </article>
-            ))}
+                <article className="talent-card" key={o.scenario_id}>
+                  <h4>{o.team}</h4>
+                  <p>
+                    {o.role} · {o.response} · due {o.due_on || 'not specified'}
+                  </p>
+                  {o.response === 'pending' &&
+                    (!o.due_on || o.due_on >= new Date().toISOString().slice(0, 10)) && (
+                      <OfferResponse
+                        organizationId={o.organization_id}
+                        scenarioId={o.scenario_id}
+                        athleteId={o.athlete_id}
+                      />
+                    )}
+                </article>
+              ))
+          )}
           <h3>Approved feedback and development</h3>
           {p.feedback.length ? (
             p.feedback.map((f, i) => (

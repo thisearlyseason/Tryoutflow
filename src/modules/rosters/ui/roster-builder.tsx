@@ -13,7 +13,7 @@ import * as Dialog from '@radix-ui/react-dialog';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 import { Button } from '../../../components/ui/button';
-import { Metric } from '../../../components/ui/metric';
+import { SummaryCounts } from '../../../components/ui/summary-counts';
 import type { RosterMemberRankingEvidence } from '../application/load-roster-workspace';
 import type { DecisionStatus } from '../domain/roster';
 import { AthletePool } from './athlete-pool';
@@ -568,28 +568,7 @@ export function RosterBuilder({
       sensors={sensors}
     >
       <div className="min-w-0 space-y-5">
-        <div className="metric-grid" aria-label="Selection summary">
-          <Metric
-            label="Selected"
-            value={snapshot.athletes.filter((athlete) => athlete.decision === 'selected').length}
-            tone="green"
-          />
-          <Metric
-            label="Waitlisted"
-            value={snapshot.athletes.filter((athlete) => athlete.decision === 'waitlisted').length}
-            tone="orange"
-          />
-          <Metric
-            label="Undecided"
-            value={snapshot.athletes.filter((athlete) => athlete.decision === 'undecided').length}
-          />
-          <Metric
-            label="Released"
-            value={snapshot.athletes.filter((athlete) => athlete.decision === 'released').length}
-            tone="navy"
-          />
-        </div>
-        <header className="flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
+        <header className="roster-revision flex min-w-0 flex-wrap items-start justify-between gap-3 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4">
           <div className="min-w-0">
             <p className="eyebrow">Roster revision {snapshot.revisionNumber}</p>
             <h2 className="break-words text-xl font-bold">
@@ -631,7 +610,13 @@ export function RosterBuilder({
             </Button>
           ) : null}
         </header>
-
+        <SummaryCounts
+          title="Selection summary"
+          items={(['selected', 'waitlisted', 'undecided', 'released'] as const).map((decision) => ({
+            label: decision.charAt(0).toUpperCase() + decision.slice(1),
+            value: snapshot.athletes.filter((a) => a.decision === decision).length,
+          }))}
+        />
         {staleVersion !== null ? (
           <section
             aria-live="assertive"

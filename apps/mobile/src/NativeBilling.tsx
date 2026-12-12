@@ -407,6 +407,11 @@ export default function NativeBilling({
                           ? 'Pro'
                           : 'Free'}
                     </Text>
+                    {organization.role !== 'owner' && (
+                      <Text style={styles.copy}>
+                        Contact your organization owner to change the plan or restore a purchase.
+                      </Text>
+                    )}
                     {organization.role === 'owner' && dashboard.trial?.eligible ? (
                       <View style={styles.offer}>
                         <Text style={styles.heading}>Try Pro free for 7 days</Text>

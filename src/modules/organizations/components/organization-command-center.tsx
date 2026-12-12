@@ -1,15 +1,5 @@
-import {
-  ArrowRight,
-  CalendarDays,
-  ClipboardCheck,
-  ClipboardList,
-  Plus,
-  Trophy,
-  Users,
-} from 'lucide-react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Metric } from '../../../components/ui/metric';
+import { SummaryCounts } from '../../../components/ui/summary-counts';
 import { LinkButton } from '../../../components/ui/link-button';
 import type { OrganizationDashboardProjection } from '../application/onboarding-progress';
 import { DashboardActivity, type DashboardActivityData } from './dashboard-activity';
@@ -19,121 +9,103 @@ export function OrganizationCommandCenter({
   organizationSlug,
   projection,
   activity,
+  openEvents,
+  nextAction,
+  progressNote,
   showManagementActions = false,
 }: {
   organizationSlug?: string;
-  projection: OrganizationDashboardProjection;
+  projection: OrganizationDashboardProjection | null;
   activity?: DashboardActivityData;
+  openEvents?: readonly { id: string; name: string; status: string }[];
+  progressNote?: string;
+  nextAction?: { href: string; label: string };
   showManagementActions?: boolean;
 }) {
   const base = organizationSlug && showManagementActions ? `/app/${organizationSlug}` : null;
+  const first = openEvents?.length === 0 && activity?.tryouts?.length === 0;
+  const single = openEvents?.length === 1 ? openEvents[0] : undefined;
+  const multiple = openEvents !== undefined && openEvents.length > 1;
+  const title = first
+    ? 'Prepare your first tryout'
+    : single
+      ? single.name
+      : multiple
+        ? 'Choose a tryout'
+        : openEvents?.length === 0 && activity?.tryouts?.length
+          ? 'Your completed tryouts'
+          : 'Your tryouts';
   return (
     <div className="workspace-stack dashboard-workspace">
-      <header className="arena-hero">
-        <div className="arena-hero-copy">
-          <span className="arena-overline">
-            <span aria-hidden="true" /> YOUR PROGRAM. YOUR NEXT CHAPTER.
-          </span>
-          <h1>
-            Welcome back,
-            <br />
-            <em>Coach.</em>
-          </h1>
-          <p>Big potential. Better decisions. Give every athlete their moment.</p>
-          {base && (
-            <LinkButton href={`${base}/tryouts/new`}>
-              <Plus size={18} aria-hidden="true" />
-              Create Tryout
+      <header className="event-desk">
+        <div>
+          <p className="eyebrow">{single ? single.status : 'Event desk'}</p>
+          <h1>{title}</h1>
+          <p>
+            {first
+              ? 'Start with an event name and dates. You can return to setup before publishing.'
+              : multiple
+                ? 'Select the event you want to work on.'
+                : single
+                  ? (progressNote ?? 'Open the event to review its current progress.')
+                  : 'Open your tryout directory to review events or start a new one.'}
+          </p>
+          {base && !multiple && (
+            <LinkButton
+              href={
+                first
+                  ? `${base}/tryouts/new`
+                  : single
+                    ? (nextAction?.href ?? `${base}/tryouts/${single.id}/overview`)
+                    : `${base}/tryouts`
+              }
+            >
+              {first
+                ? 'Create your first tryout'
+                : single
+                  ? (nextAction?.label ?? 'Open tryout')
+                  : 'View tryouts'}
             </LinkButton>
           )}
+          {base && multiple && (
+            <div className="desk-list">
+              {openEvents.slice(0, 4).map((event) => (
+                <Link key={event.id} prefetch={false} href={`${base}/tryouts/${event.id}/overview`}>
+                  <strong>{event.name}</strong>
+                  <span>{event.status}</span>
+                </Link>
+              ))}
+              {openEvents.length > 4 && (
+                <Link prefetch={false} href={`${base}/tryouts`}>
+                  View all tryouts
+                </Link>
+              )}
+            </div>
+          )}
         </div>
-        <div className="arena-hero-art" aria-hidden="true">
-          <Image
-            className="arena-hero-photo"
-            src="/images/team-training.jpg"
-            alt=""
-            fill
-            sizes="(max-width: 639px) 100vw, (max-width: 1023px) 45vw, 38vw"
-            preload
-          />
-          <span className="arena-photo-tag">EVERY ATHLETE. EVERY OPPORTUNITY.</span>
-        </div>
+        {first && <div className="desk-art" aria-hidden="true" />}
       </header>
-      <section aria-label="Organization performance metrics" className="metric-grid">
-        <Metric
-          icon={<Users size={22} />}
-          detail="Active assignments"
-          label="Staff ready"
-          value={projection.facts.activeStaffCount}
+      {!first && projection && (
+        <SummaryCounts
+          title="Program totals"
+          items={[
+            { label: 'Staff ready', value: projection.facts.activeStaffCount },
+            { label: 'Sessions', value: projection.facts.sessionCount },
+            { label: 'Evaluations complete', value: projection.facts.completedEvaluationCount },
+            { label: 'Finalized rosters', value: projection.facts.finalizedRosterCount },
+          ]}
         />
-        <Metric
-          icon={<CalendarDays size={22} />}
-          tone="green"
-          detail="Scheduled events"
-          label="Sessions"
-          value={projection.facts.sessionCount}
-        />
-        <Metric
-          icon={<ClipboardCheck size={22} />}
-          detail="Completed scorecards"
-          label="Evaluations complete"
-          value={projection.facts.completedEvaluationCount}
-        />
-        <Metric
-          icon={<Trophy size={22} />}
-          tone="orange"
-          detail="Confirmed team rosters"
-          label="Finalized rosters"
-          value={projection.facts.finalizedRosterCount}
-        />
-      </section>
-      <div className="dashboard-columns">
-        <div className="dashboard-support">
-          {showManagementActions && activity && organizationSlug && (
-            <DashboardActivity data={activity} organizationSlug={organizationSlug} />
-          )}
-          <OnboardingChecklist organizationSlug={organizationSlug} progress={projection.progress} />
+      )}
+      {!first && showManagementActions && activity && organizationSlug && (
+        <div className="dashboard-columns">
+          <DashboardActivity data={activity} organizationSlug={organizationSlug} />
         </div>
-        <div className="dashboard-support">
-          {base && (
-            <section className="card dashboard-actions" aria-labelledby="quick-actions-heading">
-              <h2 id="quick-actions-heading">Quick actions</h2>
-              <p>Keep your program moving.</p>
-              <div>
-                {[
-                  { label: 'Manage tryouts', path: 'tryouts', icon: ClipboardList },
-                  { label: 'View athletes', path: 'athletes', icon: Users },
-                  { label: 'Manage evaluators', path: 'evaluators', icon: ClipboardCheck },
-                  { label: 'View reports', path: 'reports', icon: Trophy },
-                ].map(({ label, path, icon: Icon }) => (
-                  <Link href={`${base}/${path}`} key={path} prefetch={false}>
-                    <Icon size={18} aria-hidden="true" />
-                    <span>{label}</span>
-                    <ArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
-          <section className="dashboard-team-note" aria-label="Build your program">
-            <span className="eyebrow">Built for a stronger tomorrow</span>
-            <h2>
-              More opportunity.
-              <br />
-              <span>Stronger teams.</span>
-            </h2>
-            <p>
-              Bring your people together, give every athlete a fair look, and make your next
-              decision with confidence.
-            </p>
-            {base && (
-              <Link href={`${base}/tryouts`} prefetch={false}>
-                Explore your tryouts <ArrowRight size={16} aria-hidden="true" />
-              </Link>
-            )}
-          </section>
-        </div>
-      </div>
+      )}
+      {projection ? (
+        <OnboardingChecklist organizationSlug={organizationSlug} progress={projection.progress} />
+      ) : (
+        <p role="status">Program metrics and setup progress are temporarily unavailable.</p>
+      )}
     </div>
   );
 }

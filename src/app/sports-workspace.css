@@ -62,7 +62,7 @@
     transform 160ms;
 }
 .app-frame .app-nav-link-active {
-  background: #c7f866;
+  background: var(--desk-accent);
   color: #142030;
   box-shadow: none;
 }
@@ -186,7 +186,7 @@
   grid-template-columns: 1.2fr 1fr;
   min-width: 0;
   overflow: hidden;
-  background: #142539;
+  background: var(--desk-ink);
   color: #fff;
   border-radius: 20px;
   isolation: isolate;
@@ -209,7 +209,7 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
-  background: #c7f866;
+  background: var(--desk-accent);
 }
 .arena-hero h1 {
   color: #fff;
@@ -220,7 +220,7 @@
   margin: 1.2rem 0 0.8rem;
 }
 .arena-hero h1 em {
-  color: #c7f866;
+  color: var(--desk-accent);
   font-style: normal;
 }
 .arena-hero p {
@@ -231,9 +231,9 @@
   margin-bottom: 1.3rem;
 }
 .arena-hero .button-primary {
-  background: #c7f866;
+  background: var(--desk-accent);
   color: #142030;
-  border-color: #c7f866;
+  border-color: var(--desk-accent);
 }
 .arena-hero .button-primary:hover {
   background: #d7ff91;
@@ -258,7 +258,7 @@
   width: fit-content;
   padding: 0.5rem 0.65rem;
   border-radius: 6px;
-  background: #c7f866;
+  background: var(--desk-accent);
   color: #142030;
   font-size: 0.55rem;
   font-weight: 850;
@@ -290,7 +290,7 @@
     color: #fff;
   }
   .app-frame .dashboard-workspace .metric-card:first-child::after {
-    background: #c7f866;
+    background: var(--desk-accent);
   }
   .app-frame .tryout-card-grid {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
@@ -350,10 +350,10 @@
     position: relative;
     padding: 2rem;
     gap: 1.35rem;
-    background: #142539;
+    background: var(--desk-ink);
     color: #fff;
     border-color: #142539;
-    border-right: 7px solid #c7f866;
+    border-right: 7px solid var(--desk-accent);
     overflow: hidden;
   }
   .app-frame .talent-identity h1 {
@@ -364,7 +364,7 @@
     line-height: 1.1;
   }
   .app-frame .talent-identity .eyebrow {
-    color: #c7f866;
+    color: var(--desk-accent);
     font-size: 0.65rem;
     letter-spacing: 0.15em;
   }
@@ -379,7 +379,7 @@
   .app-frame .talent-identity .athlete-avatar {
     width: 84px;
     height: 84px;
-    color: #c7f866;
+    color: var(--desk-accent);
     background: #263c50;
     box-shadow: 0 0 0 5px #1e3448;
     border: 1px solid #587086;
@@ -485,28 +485,12 @@
   isolation: isolate;
   border: 0;
   border-radius: 18px;
-  background: #142539;
+  background: var(--desk-ink);
   color: #fff;
   padding: 1.65rem;
 }
-.sport-day-workspace .game-day-athlete-identity::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 300px;
-  height: 300px;
-  border: 1px solid #435a70;
-  border-radius: 50%;
-  right: -100px;
-  top: -170px;
-  box-shadow:
-    0 0 0 35px #21364b,
-    0 0 0 36px #435a70,
-    0 0 0 72px #21364b;
-  opacity: 0.5;
-}
 .sport-day-workspace .game-day-athlete-identity .eyebrow {
-  color: #c7f866;
+  color: var(--desk-accent);
   font-size: 0.64rem;
   letter-spacing: 0.16em;
 }
@@ -522,14 +506,14 @@
   color: #c6d4e2;
 }
 .sport-day-workspace .game-day-athlete-identity > div > p {
-  background: #c7f866;
+  background: var(--desk-accent);
   color: #142030;
   font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 850;
   font-style: italic;
   border-radius: 10px;
   padding: 0.65rem 0.9rem;
-  transform: rotate(3deg);
+  font-variant-numeric: tabular-nums;
 }
 .evaluation-progress-row {
   display: flex;
@@ -557,17 +541,17 @@
   border-radius: 5px;
   overflow: hidden;
   background: #3d4f63;
-  color: #c7f866;
+  color: var(--desk-accent);
 }
 .evaluation-progress-row progress::-webkit-progress-bar {
   background: #3d4f63;
 }
 .evaluation-progress-row progress::-webkit-progress-value {
-  background: #c7f866;
+  background: var(--desk-accent);
   transition: width 200ms ease;
 }
 .evaluation-progress-row progress::-moz-progress-bar {
-  background: #c7f866;
+  background: var(--desk-accent);
 }
 .score-section-heading {
   display: grid;
@@ -706,10 +690,10 @@
   --color-surface: #142539;
   --color-surface-muted: #20374c;
   --color-border: #395166;
-  --color-primary: #c7f866;
+  --color-primary: var(--desk-accent);
   --color-text: #f5f8fc;
   --color-text-muted: #bdcddb;
-  --color-selection: #c7f866;
+  --color-selection: var(--desk-accent);
   --color-selection-foreground: #142030;
   color-scheme: dark;
   color: var(--color-text);
@@ -741,7 +725,7 @@
   font-weight: 800;
 }
 .profile-title svg {
-  color: #c7f866;
+  color: var(--desk-accent);
 }
 .profile-disclosure-meta {
   display: inline-flex;
@@ -797,13 +781,13 @@
   cursor: pointer;
 }
 .profile-switch-button[aria-pressed='true'] {
-  background: #c7f866;
+  background: var(--desk-accent);
   color: #142030;
 }
 .profile-switch-button:focus-visible,
 .profile-refresh:focus-visible,
 .profile-disclosure:focus-visible {
-  outline: 2px solid #c7f866;
+  outline: 2px solid var(--desk-accent);
   outline-offset: 3px;
 }
 .profile-scoreboard {
@@ -905,7 +889,7 @@
   border-radius: 10px;
 }
 .profile-notes h3 {
-  color: #c7f866;
+  color: var(--desk-accent);
   font-size: 0.72rem;
 }
 .profile-notes p {
@@ -983,5 +967,204 @@
 @media (max-width: 767px) {
   .sport-day-workspace .evaluation-notes[aria-labelledby='notes-heading'] textarea {
     font-size: max(1rem, 16px);
+  }
+}
+
+.event-desk {
+  display: flex;
+  overflow: hidden;
+  border-radius: var(--radius-surface);
+  background: var(--desk-ink);
+  color: #eef3f9;
+}
+.event-desk > div:first-child {
+  flex: 1;
+  min-width: 0;
+  padding: clamp(1.25rem, 4vw, 3rem);
+}
+.event-desk h1 {
+  color: white;
+  overflow-wrap: anywhere;
+}
+.event-desk .eyebrow {
+  color: var(--desk-accent);
+}
+.event-desk .button-primary {
+  background: var(--desk-accent);
+  color: var(--desk-ink);
+}
+.desk-art {
+  width: 32%;
+  background: center / cover no-repeat url('/images/team-training.jpg');
+}
+.desk-list {
+  display: grid;
+  gap: 0.25rem;
+}
+.desk-list a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid currentColor;
+  overflow-wrap: anywhere;
+}
+.desk-list a span {
+  font-size: 0.85rem;
+  text-transform: capitalize;
+}
+@media (max-width: 899px) {
+  .desk-art {
+    display: none;
+  }
+}
+
+.directory-tools {
+  position: relative;
+}
+.directory-tools summary,
+.tryout-plan-card summary {
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0.6rem;
+}
+.directory-tools[open] > div {
+  display: grid;
+  gap: 0.5rem;
+  padding-block: 0.5rem;
+}
+
+/* Counts accompany the current task rather than competing with its action. */
+.summary-counts {
+  padding: clamp(1rem, 2.2vw, 1.6rem);
+  border-block: 1px solid var(--color-border);
+}
+.summary-counts h2 {
+  margin: 0 0 1rem;
+  font-size: 1rem;
+}
+.summary-counts dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+.summary-counts dl > div {
+  border-inline-start: 2px solid var(--color-border-strong);
+  padding-inline-start: 0.75rem;
+}
+.summary-counts dt {
+  font-size: 0.875rem;
+  color: var(--color-text-muted);
+  font-weight: 600;
+}
+.summary-counts dd {
+  margin: 0.25rem 0 0;
+  color: var(--color-text);
+  font-size: clamp(1.6rem, 3vw, 2.3rem);
+  font-weight: 750;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+.event-desk h1 {
+  margin-block: 0.45rem 0.6rem;
+}
+.event-desk h1 + p {
+  color: var(--desk-muted-on-ink);
+  margin-block-end: 1rem;
+}
+.event-desk .desk-list a {
+  color: var(--desk-on-ink);
+  border-color: var(--desk-divider);
+}
+.event-desk .desk-list a span {
+  color: var(--desk-muted-on-ink);
+}
+.tryout-journey-recommendation,
+.sport-day-workspace .arrival-search {
+  background: var(--desk-ink);
+  color: var(--desk-on-ink);
+  border-color: var(--desk-divider);
+  padding: clamp(1rem, 2.4vw, 1.65rem);
+}
+.tryout-journey-recommendation h3 {
+  color: var(--desk-on-ink);
+}
+.tryout-journey-recommendation .eyebrow {
+  color: var(--desk-accent);
+}
+.tryout-journey-recommendation p:last-child,
+.sport-day-workspace .arrival-search p {
+  color: var(--desk-muted-on-ink);
+}
+.tryout-journey-recommendation .button-primary,
+.sport-day-workspace .arrival-search .button-primary {
+  background: var(--desk-accent);
+  color: var(--desk-ink);
+}
+.arrival-search label {
+  font-size: 1.2rem;
+}
+.sport-day-workspace .arrival-search input {
+  color: var(--desk-ink);
+  background: var(--desk-on-ink);
+}
+.arrival-search input::placeholder {
+  color: #54677a;
+}
+.registration-reference {
+  font-size: 0.875rem;
+}
+.registration-reference summary {
+  width: fit-content;
+  display: list-item;
+  cursor: pointer;
+  padding-block: 0.6rem;
+  min-height: 44px;
+  color: var(--color-text-muted);
+}
+.registration-reference code {
+  overflow-wrap: anywhere;
+}
+.roster-revision {
+  border-inline-start: 4px solid var(--color-primary);
+}
+.roster-revision h2 {
+  font-size: clamp(1.3rem, 2.2vw, 1.8rem);
+}
+.evaluation-progress-row {
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+.evaluation-save-status p:last-child {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+:is(.event-desk, .tryout-journey-recommendation, .arrival-search) :focus-visible {
+  outline: 3px solid var(--desk-on-ink);
+  outline-offset: 3px;
+}
+@media (max-width: 599px) {
+  .summary-counts dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.dashboard-workspace .dashboard-activity,
+.dashboard-workspace .onboarding-card {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dashboard-workspace .dashboard-activity header,
+.dashboard-workspace .dashboard-activity li,
+.dashboard-workspace .onboarding-heading-row,
+.dashboard-workspace .onboarding-list li {
+  flex-wrap: wrap;
+}
+@media (max-width: 899px) {
+  .dashboard-workspace .dashboard-columns {
+    grid-template-columns: minmax(0, 1fr);
   }
 }

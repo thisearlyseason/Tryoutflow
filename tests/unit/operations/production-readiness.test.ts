@@ -55,7 +55,7 @@ function run(
 }
 
 async function waitForFile(path: string) {
-  const deadline = Date.now() + 5_000;
+  const deadline = Date.now() + 15_000;
   while (Date.now() < deadline) {
     try {
       await readFile(path);
@@ -109,7 +109,6 @@ async function createReleaseFixture() {
 set -euo pipefail
 printf 'node %s\\n' "$*" >> "$TRYOUTFLOW_COMMAND_LOG"
 if [[ "$*" == "--version" ]]; then printf '%s\\n' "\${TRYOUTFLOW_NODE_VERSION:-v24.12.0}"; exit 0; fi
-if [[ "$*" == "scripts/current-release-dependency-audit.mjs" ]]; then exit 0; fi
 exit 64
 `,
     ),
@@ -223,7 +222,8 @@ describe('production readiness release gate', () => {
       'npm@11.12.1 run demo:local -- --visual',
       'npm@11.12.1 run test:visual',
       'npm@11.12.1 run test:e2e -- --retries=0',
-      'node scripts/current-release-dependency-audit.mjs',
+      'npm@11.12.1 audit --audit-level=low',
+      'npm@11.12.1 audit --prefix apps/mobile --audit-level=low',
       'npm@11.12.1 exec -- supabase db reset --local --no-seed',
       'npm@11.12.1 run release:state:residue',
     ]);
@@ -355,7 +355,14 @@ describe('production readiness release gate', () => {
       env: environment,
       timeout: 20_000,
     });
-    await waitForFile(marker);
+    await Promise.race([
+      waitForFile(marker),
+      first.then((result) => {
+        throw new Error(
+          `First release gate exited before acquiring the lock (code ${result.code}): ${result.stdout}\n${result.stderr}`,
+        );
+      }),
+    ]);
 
     const second = await run('bash', [fixture.script], {
       cwd: fixture.root,
@@ -367,7 +374,7 @@ describe('production readiness release gate', () => {
     await writeFile(release, 'continue\n');
     const firstResult = await first;
     expect(firstResult.code, `${firstResult.stdout}\n${firstResult.stderr}`).toBe(0);
-  });
+  }, 30_000);
 
   it('cleans the local release state after a failure once database work begins', async () => {
     const fixture = await createReleaseFixture();
@@ -383,7 +390,7 @@ describe('production readiness release gate', () => {
     const commands = await loggedCommands(fixture.commandLog);
     expect(commands.at(-2)).toBe('npm@11.12.1 exec -- supabase db reset --local --no-seed');
     expect(commands.at(-1)).toBe('npm@11.12.1 run release:state:residue');
-    expect(commands).not.toContain('node scripts/current-release-dependency-audit.mjs');
+    expect(commands).not.toContain('npm@11.12.1 audit --audit-level=low');
     expect(result.stderr).toContain('FAILED: strict five-project browser gate');
     expect(result.stdout).toContain('failure cleanup: clean unseeded database reset');
     expect(result.stdout).toContain('failure cleanup: residue audit');

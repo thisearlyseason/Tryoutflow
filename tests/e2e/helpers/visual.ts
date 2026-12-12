@@ -1,8 +1,18 @@
+import { readFile, writeFile } from 'node:fs/promises';
+
 import { expect, type Cookie, type Page } from '@playwright/test';
 
 let demoSessionCookies: Cookie[] | undefined;
 
 export async function signInDemoOwner(page: Page) {
+  const sessionFile = process.env.TRYOUTFLOW_VISUAL_SESSION_FILE;
+  if (!demoSessionCookies && sessionFile) {
+    try {
+      demoSessionCookies = JSON.parse(await readFile(sessionFile, 'utf8')) as Cookie[];
+    } catch (error) {
+      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
+    }
+  }
   if (demoSessionCookies) {
     await page.context().addCookies(demoSessionCookies);
     await page.goto('/app/badlands-hockey-academy/home');
@@ -19,6 +29,9 @@ export async function signInDemoOwner(page: Page) {
   await page.getByRole('button', { name: 'Sign in' }).click();
   await page.waitForURL(/\/app\/badlands-hockey-academy\/home$/u);
   demoSessionCookies = await page.context().cookies();
+  if (sessionFile) {
+    await writeFile(sessionFile, JSON.stringify(demoSessionCookies), { mode: 0o600 });
+  }
 }
 
 export async function openDemoTryout(page: Page) {

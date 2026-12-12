@@ -105,3 +105,26 @@ describe('evaluator destinations', () => {
     ).toBeNull();
   });
 });
+
+it('suggests a single assigned unfinished scorecard without guessing between multiple drafts', () => {
+  const athletes = ['new', 'existing', 'another'].map((registrationId) => ({ registrationId }));
+  const existing = { registrationId: 'existing', state: 'draft' as const };
+  expect(
+    firstIncompleteAssignedAthlete(athletes, [
+      existing,
+      { registrationId: 'outside', state: 'draft' },
+    ]),
+  ).toBe('existing');
+  expect(
+    firstIncompleteAssignedAthlete(athletes, [
+      existing,
+      { registrationId: 'another', state: 'reopened' },
+    ]),
+  ).toBe('new');
+  expect(
+    firstIncompleteAssignedAthlete(athletes, [
+      existing,
+      { registrationId: 'existing', state: 'locked' },
+    ]),
+  ).toBe('new');
+});

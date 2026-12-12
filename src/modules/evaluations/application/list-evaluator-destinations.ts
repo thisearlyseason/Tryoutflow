@@ -94,5 +94,13 @@ export function firstIncompleteAssignedAthlete(
       .filter((evaluation) => evaluation.state === 'completed' || evaluation.state === 'locked')
       .map((evaluation) => evaluation.registrationId),
   );
-  return athletes.find((athlete) => !completed.has(athlete.registrationId))?.registrationId ?? null;
+  const pending = athletes.filter((athlete) => !completed.has(athlete.registrationId));
+  const started = new Set(
+    evaluations
+      .filter((evaluation) => evaluation.state === 'draft' || evaluation.state === 'reopened')
+      .map((evaluation) => evaluation.registrationId),
+  );
+  const drafts = pending.filter((athlete) => started.has(athlete.registrationId));
+  // A single known unfinished draft can be resumed. With multiple candidates, retain queue order.
+  return (drafts.length === 1 ? drafts[0] : pending[0])?.registrationId ?? null;
 }

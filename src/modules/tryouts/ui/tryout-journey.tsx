@@ -25,9 +25,6 @@ export function TryoutJourney({ journey }: { journey: TryoutJourneyModel }) {
           <p className="eyebrow">Your operating plan</p>
           <h2 id="tryout-journey-heading">Tryout journey</h2>
         </div>
-        <p className="workspace-note">
-          These stages come from saved tryout records. Return here whenever you need direction.
-        </p>
       </div>
       <section aria-label="Recommended next action" className="tryout-journey-recommendation">
         <div>
@@ -45,28 +42,49 @@ export function TryoutJourney({ journey }: { journey: TryoutJourneyModel }) {
             className={`tryout-plan-card ${stage.id === journey.nextStage ? 'tryout-plan-primary' : ''}`}
             key={stage.id}
           >
-            <div className="tryout-journey-stage-heading">
-              <span className="tryout-plan-number">{index + 1}</span>
-              <StatusBadge status={stage.status}>{statusLabels[stage.status]}</StatusBadge>
-            </div>
-            <div>
-              <h3>{stage.title}</h3>
-              <p>{stage.purpose}</p>
-            </div>
-            <strong className="tryout-journey-supporting">{stage.supportingText}</strong>
-            {stage.blocker ? <p className="tryout-journey-blocker">{stage.blocker}</p> : null}
-            <Link className="button-secondary" href={stage.primaryAction.href} prefetch={false}>
-              {stage.primaryAction.label}
-            </Link>
-            {stage.secondaryActions.length > 0 ? (
-              <div className="tryout-plan-links">
-                {stage.secondaryActions.map((action) => (
-                  <Link href={action.href} key={`${stage.id}-${action.label}`} prefetch={false}>
+            {stage.status === 'complete' && stage.id !== journey.nextStage ? (
+              <details>
+                <summary>
+                  {index + 1}. {stage.title} · Complete
+                </summary>
+                <p>{stage.supportingText}</p>
+                {[stage.primaryAction, ...stage.secondaryActions].map((action) => (
+                  <Link
+                    className="button-secondary"
+                    key={action.label}
+                    href={action.href}
+                    prefetch={false}
+                  >
                     {action.label}
                   </Link>
                 ))}
-              </div>
-            ) : null}
+              </details>
+            ) : (
+              <>
+                <div className="tryout-journey-stage-heading">
+                  <span className="tryout-plan-number">{index + 1}</span>
+                  <StatusBadge status={stage.status}>{statusLabels[stage.status]}</StatusBadge>
+                </div>
+                <div>
+                  <h3>{stage.title}</h3>
+                  <p>{stage.purpose}</p>
+                </div>
+                <strong className="tryout-journey-supporting">{stage.supportingText}</strong>
+                {stage.blocker ? <p className="tryout-journey-blocker">{stage.blocker}</p> : null}
+                <Link className="button-secondary" href={stage.primaryAction.href} prefetch={false}>
+                  {stage.primaryAction.label}
+                </Link>
+                {stage.secondaryActions.length > 0 ? (
+                  <div className="tryout-plan-links">
+                    {stage.secondaryActions.map((action) => (
+                      <Link href={action.href} key={`${stage.id}-${action.label}`} prefetch={false}>
+                        {action.label}
+                      </Link>
+                    ))}
+                  </div>
+                ) : null}
+              </>
+            )}
           </li>
         ))}
       </ol>

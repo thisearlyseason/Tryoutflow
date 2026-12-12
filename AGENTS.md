@@ -7,3 +7,7 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## TryoutFlow product design
+
+For changes to signed-in workflows, use the [event desk design guide](docs/product/event-desk-design.md) for layout, branding, status feedback and accessibility. The [Phase 5 validation report](docs/product/phase-5-validation.md) maps the affected workflows to their regression checks.
