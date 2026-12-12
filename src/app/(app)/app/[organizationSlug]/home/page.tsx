@@ -54,12 +54,14 @@ export default async function OrganizationHomePage({
         .select('id,name,status,updated_at')
         .eq('organization_id', current.organization.id)
         .order('updated_at', { ascending: false })
+        .order('id', { ascending: true })
         .limit(4),
       current.client
         .from('athletes')
         .select('id,given_name,family_name,created_at')
         .eq('organization_id', current.organization.id)
         .order('created_at', { ascending: false })
+        .order('id', { ascending: true })
         .limit(4),
       current.client
         .from('tryouts')
@@ -67,6 +69,7 @@ export default async function OrganizationHomePage({
         .eq('organization_id', current.organization.id)
         .in('status', ['draft', 'published'])
         .order('updated_at', { ascending: false })
+        .order('id', { ascending: true })
         .limit(5),
     ]);
     const selected = !open.error && open.data?.length === 1 ? open.data[0] : null;
