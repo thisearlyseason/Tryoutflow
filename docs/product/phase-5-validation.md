@@ -59,11 +59,11 @@ The full authenticated run passed 169 of 170 cases. In the remaining Mobile Safa
 
 **Android TalkBack — verified for the tested workflows** in Chrome on a physical Pixel 9 Pro XL using synthetic data.
 
-| Workflow | Verified observation |
-| --- | --- |
-| Parent registration lookup | The listener identified Ava’s event, registered status and helmet instruction in the family portal. |
-| Volunteer check-in | The event-desk link opened U15 check-in. In the interactive check-in fixture, the listener heard Ava Smith’s name and number 44 after the tester submitted the registration for check-in. |
-| Evaluator scoring | The listener heard “Saved on server” after the tester saved athlete #42’s draft and “Evaluation completed” after the tester finalized it. |
+| Workflow                   | Verified observation                                                                                                                                                                      |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Parent registration lookup | The listener identified Ava’s event, registered status and helmet instruction in the family portal.                                                                                       |
+| Volunteer check-in         | The event-desk link opened U15 check-in. In the interactive check-in fixture, the listener heard Ava Smith’s name and number 44 after the tester submitted the registration for check-in. |
+| Evaluator scoring          | The listener heard “Saved on server” after the tester saved athlete #42’s draft and “Evaluation completed” after the tester finalized it.                                                 |
 
 **Further TalkBack testing — deferred.** This includes independent volunteer check-in, independent evaluator scoring, error recovery and further investigation of the U15 destination-heading announcement. Work on the project can proceed with the verified observations above.
 
@@ -73,11 +73,11 @@ The full authenticated run passed 169 of 170 cases. In the remaining Mobile Safa
 
 Use a synthetic club with a linked family registration, an assigned check-in desk and an evaluator session. Confirm the participant consents to observation. Ask each participant to work independently and record where they need a prompt.
 
-| Participant | Task prompt | Evidence of completion |
-| --- | --- | --- |
-| Parent or guardian | Find your athlete’s registration and tell me what happens next. | Identifies the correct event and explains the displayed registration state. |
-| Organizer | Find today’s desk and check in the assigned test athlete. | Finds the athlete, confirms the number and recognizes successful check-in. |
-| Evaluator | Score the assigned athlete, leave a private note and return to verify your work. | Locates the athlete, distinguishes device and server save feedback, and retrieves the saved score and note. |
+| Participant        | Task prompt                                                                      | Evidence of completion                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| Parent or guardian | Find your athlete’s registration and tell me what happens next.                  | Identifies the correct event and explains the displayed registration state.                                 |
+| Organizer          | Find today’s desk and check in the assigned test athlete.                        | Finds the athlete, confirms the number and recognizes successful check-in.                                  |
+| Evaluator          | Score the assigned athlete, leave a private note and return to verify your work. | Locates the athlete, distinguishes device and server save feedback, and retrieves the saved score and note. |
 
 On physical iOS with VoiceOver and physical Android with TalkBack, have a screen-reader user complete the tasks using their usual gestures. Check what is spoken when navigating by heading, selecting a score, encountering a validation error, confirming a save and returning from a dialog. Record device, OS, browser or app version, assistive technology, task outcome, prompts, focus destination and the actual announcement at each failure. Use anonymous participant labels. Mark unobserved steps as pending.
 
