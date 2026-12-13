@@ -11,7 +11,7 @@ export default defineConfig({
   retries: 0,
   forbidOnly: true,
   reporter: 'line',
-  outputDir: 'output/playwright/marketing',
+  outputDir: 'output/playwright/marketing-results',
   use: {
     baseURL,
     browserName: 'chromium',
