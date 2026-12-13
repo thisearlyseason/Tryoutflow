@@ -245,7 +245,11 @@ type OperationTime = {
   onCallbackError?: (error: unknown) => void;
 };
 
-type ClaimOptions = { now?: Date; leaseDurationMs?: number };
+type ClaimOptions = {
+  now?: Date;
+  leaseDurationMs?: number;
+  onDeferred?: (nextAttemptAt: string) => void;
+};
 type StorageOperation = 'read' | 'write' | 'cleanup';
 type AllTablesTransaction = Transaction;
 
@@ -2784,6 +2788,7 @@ export class EvaluationOfflineRepository {
       Math.min(5 * 60_000, options.leaseDurationMs ?? LEASE_MS),
     );
     let corruptCount = 0;
+    let deferredUntil: string | undefined;
     try {
       const result = await this.database.transaction(
         'rw',
@@ -2929,7 +2934,16 @@ export class EvaluationOfflineRepository {
                 left.queueSequence - right.queueSequence ||
                 left.storageKey.localeCompare(right.storageKey),
             )[0];
-          if (!candidate) return null;
+          if (!candidate) {
+            // A reload discards the timer, but the validated queue still owns the retry deadline.
+            for (const head of heads) {
+              if (head.status !== 'pending' || blockedEvaluationIds.has(head.evaluationId))
+                continue;
+              if (!deferredUntil || head.nextAttemptAt < deferredUntil)
+                deferredUntil = head.nextAttemptAt;
+            }
+            return null;
+          }
           const claimed: StoredEvaluationMutation = {
             ...candidate,
             status: 'leased',
@@ -2947,6 +2961,7 @@ export class EvaluationOfflineRepository {
           'corrupt_record',
           'Malformed work was retained in quarantine.',
         );
+      if (deferredUntil) options.onDeferred?.(deferredUntil);
       return result;
     } catch (error) {
       throw mapStorageError(error, 'write');

@@ -1,3 +1,5 @@
+export const MARKETING_PATHS: readonly string[];
+
 export function assertMarketingProductionResponse(response: {
   body: string;
   path: string;

@@ -1,7 +1,6 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
-import { createBrowserSupabaseClient } from '@/infrastructure/supabase/client';
 type NativeWindow = Window & {
   ReactNativeWebView?: { postMessage: (message: string) => void };
   __tryoutflowNonce?: string;
@@ -22,7 +21,6 @@ export function NativeWorkspaceBridge() {
       const surface = window as NativeWindow;
       const nonce = surface.__tryoutflowNonce;
       if (!surface.ReactNativeWebView || !nonce) return;
-      const client = createBrowserSupabaseClient();
       const send = (
         session: { access_token: string; expires_at?: number; user: { id: string } } | null,
       ) => {
@@ -130,18 +128,30 @@ export function NativeWorkspaceBridge() {
         }
       };
       document.addEventListener('click', download, true);
-      client.auth.getSession().then(({ data }) => {
-        if (active && !authChanged) send(data.session);
-      });
-      const {
-        data: { subscription },
-      } = client.auth.onAuthStateChange((_event, session) => {
-        authChanged = true;
-        send(session);
+      let unsubscribe: (() => void) | undefined;
+      const current = () => active && surface.__tryoutflowNonce === nonce;
+      async function connectSession() {
+        const { createBrowserSupabaseClient } = await import('@/infrastructure/supabase/client');
+        if (!current()) return;
+        const client = createBrowserSupabaseClient();
+        const {
+          data: { subscription },
+        } = client.auth.onAuthStateChange((_event, session) => {
+          if (!current()) return;
+          authChanged = true;
+          send(session);
+        });
+        unsubscribe = () => subscription.unsubscribe();
+        const { data } = await client.auth.getSession();
+        if (current() && !authChanged) send(data.session);
+      }
+      void connectSession().catch(() => {
+        if (current() && !authChanged)
+          notice.textContent = 'Could not connect to the app. Check your connection and reload.';
       });
       return () => {
         active = false;
-        subscription.unsubscribe();
+        unsubscribe?.();
         document.removeEventListener('click', download, true);
         window.removeEventListener('tryoutflow-file-result', result);
         notice.remove();

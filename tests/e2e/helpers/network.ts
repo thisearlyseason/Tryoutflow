@@ -1,4 +1,11 @@
-import type { BrowserContext, ConsoleMessage, Page, Request, Route } from '@playwright/test';
+import type {
+  APIRequestContext,
+  BrowserContext,
+  ConsoleMessage,
+  Page,
+  Request,
+  Route,
+} from '@playwright/test';
 import { expect } from '@playwright/test';
 
 type RequestMatcher = (request: Request) => boolean;
@@ -91,6 +98,32 @@ function matchesGeneratedRscUrl(requestUrl: string, expectedApplicationUrl: stri
   } catch {
     return false;
   }
+}
+
+// Firefox may cancel a pending favicon fetch when the next navigation starts.
+// Only accept the exact icon served successfully by this local build.
+export async function verifyFirefoxIcon(
+  monitor: BrowserErrorMonitor,
+  request: APIRequestContext,
+  maxCount: 1 | 2,
+) {
+  const home = await request.get('/', { maxRedirects: 0 });
+  expect(home.status()).toBe(200);
+  const href = (await home.text()).match(
+    /<link\b[^>]*\bhref="(\/icon\.svg\?icon\.[A-Za-z0-9_-]+\.svg)"/u,
+  )?.[1];
+  if (!href) throw new Error('Missing local application icon');
+  const icon = await request.get(href, { maxRedirects: 0 });
+  expect(icon.status()).toBe(200);
+  expect(icon.headers()['content-type']).toMatch(/^image\/svg\+xml\b/u);
+  expect(await icon.text()).toContain('<svg');
+  monitor.allowOptionalRequestFailure({
+    errorText: 'NS_BINDING_ABORTED',
+    label: 'verified Firefox application icon navigation cancellation',
+    maxCount,
+    method: 'GET',
+    url: icon.url(),
+  });
 }
 
 export function monitorBrowserErrors(page: Page): BrowserErrorMonitor {

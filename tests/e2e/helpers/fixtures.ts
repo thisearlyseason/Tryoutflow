@@ -503,6 +503,7 @@ function seedScenarioSql(
     set local session_replication_role=replica;
     update public.tryouts set status='published',published_at=clock_timestamp() where id='${ids.tryout}';
     set local session_replication_role=origin;
+    -- Derive completion from each draft revision so clock adjustments cannot reverse the transition.
     select private.permit_evaluation_write('${stableUuid(`${key}:tie-evaluation-a`)}','save');
     insert into public.evaluations(id,organization_id,tryout_id,division_id,tryout_registration_id,tryout_session_id,evaluator_user_id,rubric_version_id,state,version)
       values('${stableUuid(`${key}:tie-evaluation-a`)}','${ids.organization}','${ids.tryout}','${ids.division}','${ids.registrationB}','${ids.session}','${users.evaluatorOne.id}','${ids.rubricVersion}','draft',1);
@@ -510,7 +511,7 @@ function seedScenarioSql(
       ('${stableUuid(`${key}:tie-score-a1`)}','${ids.organization}','${ids.tryout}','${stableUuid(`${key}:tie-evaluation-a`)}','${ids.rubricVersion}','${ids.categoryControl}',2),
       ('${stableUuid(`${key}:tie-score-a2`)}','${ids.organization}','${ids.tryout}','${stableUuid(`${key}:tie-evaluation-a`)}','${ids.rubricVersion}','${ids.categoryFinish}',10);
     select private.permit_evaluation_write('${stableUuid(`${key}:tie-evaluation-a`)}','complete');
-    update public.evaluations set state='completed',version=2,completed_at=clock_timestamp(),updated_at=clock_timestamp()+interval '1 microsecond' where id='${stableUuid(`${key}:tie-evaluation-a`)}';
+    update public.evaluations set state='completed',version=2,completed_at=updated_at+interval '1 microsecond',updated_at=updated_at+interval '2 microseconds' where id='${stableUuid(`${key}:tie-evaluation-a`)}';
     delete from private.evaluation_write_permits where transaction_id=txid_current() and evaluation_id='${stableUuid(`${key}:tie-evaluation-a`)}';
     select private.permit_evaluation_write('${stableUuid(`${key}:tie-evaluation-b`)}','save');
     insert into public.evaluations(id,organization_id,tryout_id,division_id,tryout_registration_id,tryout_session_id,evaluator_user_id,rubric_version_id,state,version)
@@ -519,7 +520,7 @@ function seedScenarioSql(
       ('${stableUuid(`${key}:tie-score-b1`)}','${ids.organization}','${ids.tryout}','${stableUuid(`${key}:tie-evaluation-b`)}','${ids.rubricVersion}','${ids.categoryControl}',2),
       ('${stableUuid(`${key}:tie-score-b2`)}','${ids.organization}','${ids.tryout}','${stableUuid(`${key}:tie-evaluation-b`)}','${ids.rubricVersion}','${ids.categoryFinish}',10);
     select private.permit_evaluation_write('${stableUuid(`${key}:tie-evaluation-b`)}','complete');
-    update public.evaluations set state='completed',version=2,completed_at=clock_timestamp(),updated_at=clock_timestamp()+interval '1 microsecond' where id='${stableUuid(`${key}:tie-evaluation-b`)}';
+    update public.evaluations set state='completed',version=2,completed_at=updated_at+interval '1 microsecond',updated_at=updated_at+interval '2 microseconds' where id='${stableUuid(`${key}:tie-evaluation-b`)}';
     delete from private.evaluation_write_permits where transaction_id=txid_current() and evaluation_id='${stableUuid(`${key}:tie-evaluation-b`)}';
     insert into public.tryout_teams(id,organization_id,tryout_id,division_id,name,sort_order,target_size) values
       ('${ids.draftTeamBlue}','${ids.organization}','${ids.tryout}','${ids.rosterDivision}','Critical Blue',0,2),

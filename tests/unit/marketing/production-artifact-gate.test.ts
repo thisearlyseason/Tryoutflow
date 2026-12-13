@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 import { dirname, resolve } from 'node:path';
 
 import {
+  MARKETING_PATHS,
   assertMarketingProductionResponse,
   startOwnedServer,
   stopOwnedServer,
@@ -64,6 +65,12 @@ async function startParallelOwnedServers(
 }
 
 describe('marketing production artifact gate', () => {
+  it('covers the public destinations linked from the mobile app', () => {
+    expect(MARKETING_PATHS).toEqual(
+      expect.arrayContaining(['/privacy', '/support', '/delete-account']),
+    );
+  });
+
   it('rejects a placeholder or wrong canonical origin in a rendered marketing response', () => {
     expect(() =>
       assertMarketingProductionResponse({

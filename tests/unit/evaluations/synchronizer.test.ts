@@ -7,6 +7,7 @@ import {
   createEvaluationMutationSender,
   EvaluationMutationSendError,
   EvaluationSynchronizer,
+  type EvaluationMutationSender,
 } from '../../../src/modules/evaluations/offline/synchronizer';
 
 const scope = {
@@ -291,6 +292,53 @@ describe('EvaluationSynchronizer', () => {
     expect(events).toEqual([{ state: 'needs_attention', evaluationId }]);
     unsubscribe();
     repository.close();
+  });
+
+  it('restores the remaining retry delay after reload without a second online event', async () => {
+    const repository = await queuedRepository();
+    let now = new Date();
+    const first = new EvaluationSynchronizer({
+      repository,
+      scope,
+      now: () => now,
+      send: async () => {
+        throw new EvaluationMutationSendError('transient', 'temporary');
+      },
+    });
+    await first.flush();
+    first.stop();
+    now = new Date(now.getTime() + 500);
+    const schedule = vi.fn();
+    const send = vi.fn<EvaluationMutationSender>(async (entry) => ({
+      outcome: 'synced',
+      clientMutationId: entry.clientMutationId,
+      evaluationId: entry.evaluationId,
+      expectedVersion: entry.expectedVersion,
+      serverVersion: entry.expectedVersion + 1,
+      payloadDigest: entry.payloadDigest,
+      acknowledgedAt: now.toISOString(),
+    }));
+    const restarted = new EvaluationSynchronizer({
+      repository,
+      scope,
+      now: () => now,
+      schedule,
+      send,
+    });
+    try {
+      restarted.start();
+      await restarted.flush();
+      expect(send).not.toHaveBeenCalled();
+      expect(schedule).toHaveBeenCalledWith(expect.any(Function), 1500);
+      now = new Date(now.getTime() + 1500);
+      schedule.mock.calls[0]![0]();
+      await restarted.flush();
+      expect(send).toHaveBeenCalledTimes(1);
+      await expect(repository.getSyncState(scope)).resolves.toBe('synced');
+    } finally {
+      restarted.stop();
+      repository.close();
+    }
   });
 
   it('publishes scheduled retry success without an online event', async () => {

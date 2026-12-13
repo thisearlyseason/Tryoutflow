@@ -9,6 +9,7 @@ import {
   expectCancellableNextRscRequest,
   expectCancellableServerAction,
   monitorBrowserErrors,
+  verifyFirefoxIcon,
 } from './helpers/network';
 
 type MailpitAddress = { Address?: unknown };
@@ -76,15 +77,10 @@ test('AC01 anonymous verified owner creates an organization and cycle-backed try
   page,
   request,
   task30Database,
+  browserName,
 }, testInfo) => {
   const monitor = monitorBrowserErrors(page);
-  monitor.allowOptionalRequestFailure({
-    errorText: 'NS_BINDING_ABORTED',
-    label: 'optional Firefox hashed application icon navigation cancellation',
-    maxCount: 1,
-    method: 'GET',
-    url: /^http:\/\/127\.0\.0\.1:3112\/icon\.svg\?icon\.[a-z0-9]+\.svg$/u,
-  });
+  if (browserName === 'firefox') await verifyFirefoxIcon(monitor, request, 1);
   const suffix = `${testInfo.project.name.toLowerCase().replaceAll(/[^a-z0-9]+/gu, '-')}-${randomUUID().slice(0, 8)}`;
   const email = `t30-signup-${suffix}@example.test`;
   const password = `Task30-Signup-${randomUUID()}!Aa`;
@@ -150,8 +146,12 @@ test('AC01 anonymous verified owner creates an organization and cycle-backed try
 test('owner completes staff registration, returning-athlete, QR, and declared route workflows', async ({
   page,
   scenario,
+  browserName,
+  request,
 }) => {
-  const monitor = await signInAs(page, scenario.users.owner, scenario.organizationSlug);
+  const monitor = monitorBrowserErrors(page);
+  if (browserName === 'firefox') await verifyFirefoxIcon(monitor, request, 2);
+  await signInAs(page, scenario.users.owner, scenario.organizationSlug, monitor);
   const registrationPath = `/app/${scenario.organizationSlug}/tryouts/${scenario.ids.tryout}/registration`;
 
   await page.goto(`/app/${scenario.organizationSlug}/tryouts/new`);

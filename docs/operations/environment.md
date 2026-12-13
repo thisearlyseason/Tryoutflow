@@ -15,6 +15,7 @@ Start from `.env.example`; keep values in the deployment platform, not Git. Vali
 - `EVALUATION_SNAPSHOT_PROOF_PRIVATE_JWK` and `NEXT_PUBLIC_EVALUATION_SNAPSHOT_PROOF_PUBLIC_JWK`: one matching P-256 pair. Only the public half may enter a browser bundle.
 - Stripe: `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, and the three `STRIPE_PRICE_*` mappings. Preview uses Stripe test mode; production uses live values only after the release gates below.
 - Resend: `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, and `RESEND_WEBHOOK_SECRET`.
+- `CRON_SECRET` authenticates scheduled GET requests to both routes in `vercel.json`. Use a random server-only bearer secret distinct from the worker credential.
 - `JOB_PROCESSOR_CRON_SECRET`: server-only bearer secret, 32–512 characters, used by `POST /api/jobs/process`.
 - `ENABLE_MOCK_THE_SQUAD_PROVIDER`: keep `false` in production. The mock adapter is a labelled demo boundary, not a live integration.
 

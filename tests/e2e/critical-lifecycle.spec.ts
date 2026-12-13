@@ -383,6 +383,7 @@ test('scenario 5 — offline evaluator draft survives reload and reconnect synch
       text: 'Failed to load resource: net::ERR_FAILED',
     });
   }
+  await page.clock.install();
   await page.goto(
     `/app/${scenario.organizationSlug}/evaluate/session/${scenario.ids.session}/athletes/${scenario.ids.registrationD}`,
   );
@@ -392,23 +393,39 @@ test('scenario 5 — offline evaluator draft survives reload and reconnect synch
       mutations += 1;
     }
   });
+  await expect(page.getByLabel('Private evaluator note')).toBeEnabled();
   await setOffline(page.context());
+  // Keep the three edits within one autosave window even on a slow browser.
+  await page.clock.pauseAt(Date.now() + 1000);
   await page.getByRole('radio', { name: 'Control score 2 of 10' }).click();
   await page.getByRole('radio', { name: 'Finish score 10 of 10' }).click();
   await page.getByLabel('Private evaluator note').fill('Exact durable offline draft');
-  await page.getByRole('button', { name: 'Save now' }).click();
+  // Exercise autosave here. The error-state journey covers manual saving.
+  await page.clock.resume();
   await expect(page.getByRole('status')).toContainText('Saved on device');
+  await expect(page.getByRole('button', { name: 'Save now' })).toBeDisabled();
+  await expect
+    .poll(() => queuedEvaluationMutation(page))
+    .toMatchObject({
+      attemptCount: 0,
+      status: 'pending',
+    });
   expect(mutations).toBe(0);
+  // Hold retry time across reload so the queue can be inspected before the retry fires.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
   await page.route('**/api/evaluations/**', (route) => route.abort('failed'));
   const failedSynchronizationRequest = page.waitForRequest(
     (request) => request.method() === 'POST' && request.url().includes('/api/evaluations/'),
   );
   await reconnect(page.context(), page);
   await failedSynchronizationRequest;
+  await expect
+    .poll(() => queuedEvaluationMutation(page))
+    .toMatchObject({
+      attemptCount: 1,
+      status: 'pending',
+    });
   await page.reload();
-  await expect(page.getByLabel('Private evaluator note')).toHaveValue(
-    'Exact durable offline draft',
-  );
   await expect.poll(() => mutations).toBe(1);
   await expect
     .poll(async () => {
@@ -424,22 +441,22 @@ test('scenario 5 — offline evaluator draft survives reload and reconnect synch
     .toEqual({ attemptCount: 1, claimed: false, status: 'pending' });
   mutations = 0;
   await page.unroute('**/api/evaluations/**');
-  await expect
-    .poll(async () => {
-      const mutation = await queuedEvaluationMutation(page);
-      return mutation ? mutation.nextAttemptAt <= new Date().toISOString() : false;
-    })
-    .toBe(true);
   const synchronizationResponse = page.waitForResponse(
     (response) =>
       response.request().method() === 'POST' && response.url().includes('/api/evaluations/'),
   );
-  await reconnect(page.context(), page);
+  // No extra online event should be required to restore a persisted retry.
+  await page.clock.resume();
   const synchronized = await synchronizationResponse;
   expect(
     synchronized.ok(),
     JSON.stringify({ status: synchronized.status(), response: await synchronized.text() }),
   ).toBe(true);
+  await expect(page.getByLabel('Private evaluator note')).toHaveValue(
+    'Exact durable offline draft',
+  );
+  await expect(page.getByRole('radio', { name: 'Control score 2 of 10' })).toBeChecked();
+  await expect(page.getByRole('radio', { name: 'Finish score 10 of 10' })).toBeChecked();
   await expect(page.getByText('Saved on server', { exact: true })).toBeVisible();
   expect(mutations).toBe(1);
   await page.reload();

@@ -16,6 +16,8 @@ export const MARKETING_PATHS = [
   '/pricing',
   '/demo',
   '/how-to',
+  '/support',
+  '/delete-account',
   '/privacy',
   '/terms',
 ];
@@ -191,6 +193,17 @@ export async function runMarketingProductionArtifactGate() {
         response.status,
         404,
         `Expected near-miss ${path} to remain protected/non-public`,
+      );
+    }
+    if (process.argv.includes('--browser')) {
+      await run(
+        process.execPath,
+        [
+          resolve(repositoryRoot, 'node_modules/@playwright/test/cli.js'),
+          'test',
+          '--config=playwright.marketing.config.ts',
+        ],
+        { ...environment, MARKETING_TEST_URL: baseUrl },
       );
     }
   } finally {

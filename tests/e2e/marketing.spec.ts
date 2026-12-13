@@ -2,13 +2,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
 const routes = [
-  ['/', /stop running tryouts/i],
+  ['/', /great athletes/i],
   ['/features', /one workflow/i],
   ['/for/teams', /one team/i],
   ['/for/clubs', /every team/i],
   ['/for/associations', /association/i],
   ['/pricing', /pricing/i],
-  ['/demo', /product walkthrough/i],
+  ['/demo', /fall tryouts/i],
+  ['/how-to', /every step/i],
+  ['/support', /tryoutflow support/i],
+  ['/delete-account', /request tryoutflow account deletion/i],
   ['/privacy', /privacy/i],
   ['/terms', /terms/i],
 ] as const;
@@ -20,11 +23,28 @@ test.describe('indexable public marketing experience', () => {
       const consoleErrors: string[] = [];
       page.on('request', (request) => {
         const url = new URL(request.url());
+        if (
+          path === '/delete-account' &&
+          url.pathname === '/api/account/deletion' &&
+          request.method() === 'GET'
+        )
+          return;
         if (url.pathname.startsWith('/api/') || url.hostname.includes('supabase')) {
           authenticatedRequests.push(request.url());
         }
       });
+      if (path === '/delete-account') {
+        await page.route('**/api/account/deletion', (route) =>
+          route.fulfill({ status: 401, json: { error: 'unauthorized' } }),
+        );
+      }
       page.on('console', (message) => {
+        if (
+          path === '/delete-account' &&
+          message.location().url.endsWith('/api/account/deletion') &&
+          message.text().includes('401')
+        )
+          return;
         if (message.type() === 'error') consoleErrors.push(message.text());
       });
       page.on('pageerror', (error) => consoleErrors.push(error.message));
@@ -39,15 +59,27 @@ test.describe('indexable public marketing experience', () => {
       await expect(page.getByRole('contentinfo')).toBeVisible();
       await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
         'href',
-        `http://127.0.0.1:3000${path}`,
+        `https://marketing.tryoutflow.test${path}`,
       );
-      await expect(page.locator('img, picture, video, canvas')).toHaveCount(0);
+      await expect(page.locator('img:not([alt])')).toHaveCount(0);
+      if (path === '/delete-account')
+        await expect(
+          page.getByRole('link', { name: 'Sign in to request account deletion' }),
+        ).toBeVisible();
       expect(
         await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
       ).toBe(true);
+      // Evaluate settled colors after finite entrance animations.
+      await page.evaluate(async () => {
+        const animations = document
+          .getAnimations()
+          .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime));
+        await Promise.allSettled(animations.map((animation) => animation.finished));
+      });
+      const { violations } = await new AxeBuilder({ page }).analyze();
       expect(authenticatedRequests).toEqual([]);
       expect(consoleErrors).toEqual([]);
-      await expect(new AxeBuilder({ page }).analyze()).resolves.toMatchObject({ violations: [] });
+      expect(violations.map((v) => [v.id, ...v.nodes.map((n) => n.target.join(' '))])).toEqual([]);
     });
   }
 
@@ -68,7 +100,9 @@ test.describe('indexable public marketing experience', () => {
 
   test('proof, pricing, and legal status stay factual', async ({ page }) => {
     await page.goto('/');
-    await expect(page.getByRole('region', { name: /tryout day workflow/i })).toBeVisible();
+    await expect(
+      page.getByRole('link', { name: 'Try the demo', exact: true }).first(),
+    ).toBeVisible();
     await expect(page.locator('body')).not.toContainText(
       /AI athlete selection|live The Squad|live Stripe/i,
     );
@@ -82,10 +116,10 @@ test.describe('indexable public marketing experience', () => {
     await expect(page.getByText(/Pro Annual · \$149\.99 USD \/ year/)).toBeVisible();
     await expect(page.getByText(/or \$499\.99 USD \/ year/)).toBeVisible();
 
-    for (const path of ['/privacy', '/terms']) {
-      await page.goto(path);
-      await expect(page.getByRole('status')).toContainText(/legal review and approval required/i);
-    }
+    await page.goto('/privacy');
+    await expect(page.getByRole('main')).toContainText('access, correction, or deletion');
+    await page.goto('/terms');
+    await expect(page.getByRole('status')).toContainText(/legal review and approval required/i);
   });
 
   test('interactive targets stay at least 44px and motion respects user preference', async ({

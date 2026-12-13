@@ -435,8 +435,11 @@ button[aria-busy='true']::before {
 .mobile-organization {
   padding: 0.65rem 1rem;
 }
+.app-frame {
+  --mobile-nav-target: max(52px, 3.25rem);
+}
 .mobile-nav-bar .app-nav-link {
-  min-height: 52px;
+  min-height: var(--mobile-nav-target, 52px);
 }
 .mobile-more-close {
   border-radius: 8px;

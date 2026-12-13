@@ -36,6 +36,12 @@ There are no hand-written down migrations. Choose the recovery path based on whe
 
 After recovery, rerun the health checks and a focused verification suite, reconcile provider side effects, and document the decision in the incident timeline.
 
+## Scheduled tasks
+
+Run `node scripts/verify-cron-environment.mjs` with the target environment injected privately into the process. This offline check uses the application’s server and communication schemas and checks for missing, shared or publicly exposed scheduler and worker credentials. It does not read dotenv files automatically, contact providers or validate delivery.
+
+Both scheduled GET routes require `CRON_SECRET`. The five-minute `/api/jobs/process` schedule also needs a separate `JOB_PROCESSOR_CRON_SECRET` for its internal POST with a batch size of 10. The daily `/api/cron/account-deletion` schedule sends deletion notices. After approved deployment, verify both scheduled invocations and their outcomes in restricted logs. Check the scheduler credential on 401 and worker configuration and provider health on 503. Avoid replaying production jobs for a smoke test.
+
 ## Job recovery
 
 `POST /api/jobs/process` requires `Authorization: Bearer <JOB_PROCESSOR_CRON_SECRET>`, same-origin if an `Origin` header is present, JSON content type, and `{ "batchSize": 1..50 }`. Each run uses 90-second leases and processes communication and integration queues; it also runs bounded purges for expired communication previews, integration previews, and checkout intents.

@@ -2,10 +2,10 @@
 
 import { EventEmitter } from 'node:events';
 
-import type { Page } from '@playwright/test';
+import type { APIRequestContext, Page } from '@playwright/test';
 import { describe, expect, it } from 'vitest';
 
-import { monitorBrowserErrors } from '../../../tests/e2e/helpers/network';
+import { monitorBrowserErrors, verifyFirefoxIcon } from '../../../tests/e2e/helpers/network';
 
 class FakePage extends EventEmitter {}
 
@@ -503,5 +503,51 @@ describe('Task 30 browser error monitor', () => {
     expect(() => monitor.assertClean()).toThrow(
       /unexpected declared request.*unexpected request failure/su,
     );
+  });
+});
+
+describe('verified Firefox icon cancellations', () => {
+  const href = '/icon.svg?icon.01buh_zbht6w-.svg';
+  const url = 'http://127.0.0.1:3112' + href;
+  function fixture(status = 200) {
+    return {
+      get: async (path: string) => ({
+        status: () => (path === '/' ? 200 : status),
+        headers: () => ({ 'content-type': 'image/svg+xml' }),
+        url: () => url,
+        text: async () => (path === '/' ? `<link rel="icon" href="${href}">` : '<svg/>'),
+      }),
+    } as unknown as APIRequestContext;
+  }
+  it('requires a successful icon fetch before allowing cancellation', async () => {
+    const monitor = monitorBrowserErrors(new FakePage() as unknown as Page);
+    await expect(verifyFirefoxIcon(monitor, fixture(404), 2)).rejects.toThrow();
+  });
+  it('accepts the two observed aborts but rejects a third', async () => {
+    const page = new FakePage();
+    const monitor = monitorBrowserErrors(page as unknown as Page);
+    await verifyFirefoxIcon(monitor, fixture(), 2);
+    const abort = () =>
+      page.emit(
+        'requestfailed',
+        failedRequest({ url, method: 'GET', errorText: 'NS_BINDING_ABORTED' }),
+      );
+    abort();
+    abort();
+    expect(() => monitor.assertClean()).not.toThrow();
+    abort();
+    expect(() => monitor.assertClean()).toThrow('unexpected request failure');
+  });
+  it('keeps other hashes and real transport failures visible', async () => {
+    for (const failure of [
+      { url: url + 'x', errorText: 'NS_BINDING_ABORTED' },
+      { url, errorText: 'NS_ERROR_CONNECTION_REFUSED' },
+    ]) {
+      const page = new FakePage();
+      const monitor = monitorBrowserErrors(page as unknown as Page);
+      await verifyFirefoxIcon(monitor, fixture(), 2);
+      page.emit('requestfailed', failedRequest({ method: 'GET', ...failure }));
+      expect(() => monitor.assertClean()).toThrow('unexpected request failure');
+    }
   });
 });

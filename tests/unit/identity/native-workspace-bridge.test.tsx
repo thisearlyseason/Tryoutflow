@@ -23,6 +23,7 @@ import { NativeWorkspaceBridge } from '../../../src/modules/identity/ui/native-w
 const native = window as any;
 beforeEach(() => {
   vi.clearAllMocks();
+  auth.change = null;
   auth.getSession.mockResolvedValue({ data: { session: null } });
   native.ReactNativeWebView = { postMessage: auth.post };
   native.__tryoutflowNonce = 'fixture-instance';
@@ -53,6 +54,7 @@ test('only short-lived access identity is bridged; refresh token/password never 
   await act(async () => {
     render(<NativeWorkspaceBridge />);
   });
+  await waitFor(() => expect(auth.getSession).toHaveBeenCalledOnce());
   const body = auth.post.mock.calls
     .map(([value]) => JSON.parse(value))
     .find((value) => value.type === 'session');
@@ -115,7 +117,7 @@ test('late native injection connects once and a delayed initial session cannot o
   native.__tryoutflowNonce = 'fixture-instance';
   act(() => window.dispatchEvent(new Event('tryoutflow-native-ready')));
   act(() => window.dispatchEvent(new Event('tryoutflow-native-ready')));
-  expect(auth.getSession).toHaveBeenCalledTimes(1);
+  await waitFor(() => expect(auth.getSession).toHaveBeenCalledTimes(1));
   act(() => auth.change?.('SIGNED_OUT', null));
   await act(async () =>
     resolve({ data: { session: { access_token: 'old', expires_at: 123, user: { id: 'old' } } } }),
@@ -150,6 +152,7 @@ test('successful exports stay busy until the native share sheet acknowledgement 
       </>,
     );
   });
+  await waitFor(() => expect(auth.getSession).toHaveBeenCalledOnce());
   act(() =>
     auth.change?.('SIGNED_IN', {
       access_token: 'fixture',
@@ -183,4 +186,21 @@ test('successful exports stay busy until the native share sheet acknowledgement 
   );
   expect(link).not.toHaveAttribute('aria-busy');
   expect(screen.getByRole('status')).toHaveTextContent('Share sheet closed');
+});
+
+test('unmounting during module loading does not leave an auth subscription', async () => {
+  const view = render(<NativeWorkspaceBridge />);
+  view.unmount();
+  await vi.dynamicImportSettled();
+  expect(auth.getSession).not.toHaveBeenCalled();
+  expect(auth.change).toBeNull();
+});
+
+test('session setup failure gives the native user a safe recovery message', async () => {
+  auth.getSession.mockRejectedValueOnce(new Error('private diagnostic'));
+  render(<NativeWorkspaceBridge />);
+  await waitFor(() =>
+    expect(screen.getByRole('status')).toHaveTextContent('Check your connection and reload'),
+  );
+  expect(document.body).not.toHaveTextContent('private diagnostic');
 });

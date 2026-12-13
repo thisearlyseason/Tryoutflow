@@ -7,8 +7,9 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    # Measured setup plus the complete zero-retry five-browser gate and final cleanup.
-    timeout-minutes: 45
+    # The release script alone exceeded 45 minutes on the local Ubuntu runner.
+    # Allow time for dependency installation, Supabase startup and failure cleanup.
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

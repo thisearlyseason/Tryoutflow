@@ -7,6 +7,42 @@ vi.mock('../../../src/infrastructure/supabase/server', () => ({ createServerSupa
 import { GET } from '../../../src/app/api/health/route';
 
 describe('GET /api/health', () => {
+  it('reports a private, uncached outage if the database client cannot start', async () => {
+    createServerSupabaseClient.mockRejectedValueOnce(new Error('private configuration details'));
+    const response = await GET();
+    expect(response.status).toBe(503);
+    expect(response.headers.get('cache-control')).toBe('no-store');
+    expect(await response.json()).toEqual({ status: 'degraded' });
+  });
+
+  it.each([null, false, '', '0', [], -1, 1.5, Number.MAX_SAFE_INTEGER + 1])(
+    'omits the entire projection for invalid counter %j',
+    async (invalid) => {
+      createServerSupabaseClient.mockResolvedValueOnce({
+        rpc: vi
+          .fn()
+          .mockResolvedValueOnce({ data: [{ status: 'ok' }], error: null })
+          .mockResolvedValueOnce({
+            data: [
+              {
+                database_status: 'ok',
+                failed_jobs: invalid,
+                webhook_failures: 0,
+                communication_failures: 0,
+                integration_failures: 0,
+                synchronization_problems: 0,
+              },
+            ],
+            error: null,
+          }),
+      });
+      const response = await GET();
+      expect(response.status).toBe(200);
+      expect(response.headers.get('vary')).toBe('Cookie');
+      expect(await response.json()).toEqual({ status: 'ok' });
+    },
+  );
+
   it('maps an unauthorized caller to the same coarse response as anonymous health', async () => {
     createServerSupabaseClient.mockResolvedValue({
       rpc: vi

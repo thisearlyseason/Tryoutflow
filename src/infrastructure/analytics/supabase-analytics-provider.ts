@@ -8,6 +8,7 @@ import {
   type AnalyticsProvider,
 } from './analytics-provider';
 
+type AnalyticsResult = PromiseLike<{ data: unknown; error: unknown }>;
 type AnalyticsRpcClient = {
   rpc(
     name: 'enqueue_analytics_event',
@@ -17,21 +18,22 @@ type AnalyticsRpcClient = {
       p_workflow: string;
       p_correlation_id: string;
     },
-  ): PromiseLike<{ data: unknown; error: unknown }>;
+  ): AnalyticsResult & { abortSignal(signal: AbortSignal): AnalyticsResult };
 };
 
 export class SupabaseAnalyticsProvider implements AnalyticsProvider {
   constructor(private readonly client: AnalyticsRpcClient) {}
 
-  async track(event: AnalyticsEvent): Promise<void> {
+  async track(event: AnalyticsEvent, signal?: AbortSignal): Promise<void> {
     const serialized = serializeAnalyticsEvent(event);
     if (!serialized) throw new Error('Invalid privacy-safe analytics event');
-    const result = await this.client.rpc('enqueue_analytics_event', {
+    const request = this.client.rpc('enqueue_analytics_event', {
       p_organization_id: serialized.organizationId,
       p_event_name: serialized.name,
       p_workflow: serialized.workflow,
       p_correlation_id: serialized.correlationId,
     });
+    const result = await (signal ? request.abortSignal(signal) : request);
     const row = Array.isArray(result.data) ? result.data[0] : result.data;
     const outcome =
       row && typeof row === 'object' && 'outcome' in row
@@ -50,8 +52,17 @@ export async function trackWorkflowSafely(
   event: AnalyticsEvent,
   capture: FailureCapture = captureOperationalError,
 ): Promise<void> {
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
   try {
-    await provider.track(event);
+    // Bound the wait even if a transport ignores cancellation.
+    const deadline = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        reject(new AppError('integration_unavailable'));
+        controller.abort();
+      }, 1000);
+    });
+    await Promise.race([provider.track(event, controller.signal), deadline]);
   } catch (error) {
     try {
       capture(error, {
@@ -62,6 +73,8 @@ export async function trackWorkflowSafely(
     } catch {
       // Both sinks are secondary to the completed application write.
     }
+  } finally {
+    clearTimeout(timer);
   }
 }
 

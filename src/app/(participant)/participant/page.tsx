@@ -48,12 +48,15 @@ export default async function Page() {
   if (!user) redirect('/sign-in?next=/participant');
   const { data, error } = await client.rpc('participant_workspace');
   if (error) throw new Error('Participant information could not load.');
-  const [offerResult, scheduleResult, optionResult] = await Promise.all([
-    client.rpc('participant_offers'),
-    client.rpc('participant_schedule'),
-    client.rpc('participant_registration_options'),
-  ]);
-  const offers = (offerResult.data ?? []) as {
+  const people = (Array.isArray(data) ? data : []) as unknown as Person[];
+  const [offerResult, scheduleResult, optionResult] = people.length
+    ? await Promise.all([
+        client.rpc('participant_offers'),
+        client.rpc('participant_schedule'),
+        client.rpc('participant_registration_options'),
+      ])
+    : [];
+  const offers = (offerResult?.data ?? []) as {
     organization_id: string;
     scenario_id: string;
     athlete_id: string;
@@ -62,7 +65,7 @@ export default async function Page() {
     response: string;
     due_on: string | null;
   }[];
-  const schedule = (scheduleResult.data ?? []) as {
+  const schedule = (scheduleResult?.data ?? []) as {
     organization_id: string;
     athlete_id: string;
     event: string;
@@ -73,13 +76,13 @@ export default async function Page() {
     group: string | null;
     checked_in: boolean;
   }[];
-  const registrationOptions = (optionResult.data ?? []) as {
+  const registrationOptions = (optionResult?.data ?? []) as {
     organization_id: string;
     athlete_id: string;
     name: string;
     slug: string;
   }[];
-  const people = (Array.isArray(data) ? data : []) as unknown as Person[];
+
   return (
     <main
       className="talent-stack talent-report"
@@ -107,50 +110,55 @@ export default async function Page() {
           </p>
         </section>
       )}
-      {people.map((p) => (
-        <section className="talent-stack" key={`${p.organization_id}:${p.athlete_id}`}>
-          <header>
-            <p className="eyebrow">{p.organization}</p>
-            <h2>{p.name}</h2>
-            <p>
-              {p.profile?.sport} · {p.profile?.primary_position} · {p.profile?.current_team}
-            </p>
-            <p>Birth date: {p.birth_date || 'Not provided'}</p>
-          </header>
-          <div className="talent-grid">
+      {people.map((p) => {
+        const matches = (row: { organization_id: string; athlete_id: string }) =>
+          row.organization_id === p.organization_id && row.athlete_id === p.athlete_id;
+        const sessions = schedule.filter(matches);
+        const options = registrationOptions.filter(matches);
+        const athleteOffers = offers.filter(matches);
+        return (
+          <section className="talent-stack" key={`${p.organization_id}:${p.athlete_id}`}>
+            <header>
+              <p className="eyebrow">{p.organization}</p>
+              <h2>{p.name}</h2>
+              <p>
+                {p.profile?.sport} · {p.profile?.primary_position} · {p.profile?.current_team}
+              </p>
+              <p>Birth date: {p.birth_date || 'Not provided'}</p>
+            </header>
+            <div className="talent-grid">
+              <section className="talent-card">
+                <h3>Registrations</h3>
+                {!p.registrations.length && <p>No registrations yet.</p>}
+                {p.registrations.map((r, i) => (
+                  <p key={i}>
+                    {r.tryout} · {r.status}
+                  </p>
+                ))}
+              </section>
+              <section className="talent-card">
+                <h3>Event updates</h3>
+                {p.notices.length ? (
+                  p.notices.map((n, i) => (
+                    <article key={i}>
+                      <h4>{n.title}</h4>
+                      <p>{n.body}</p>
+                      <small>{n.updated_at.slice(0, 10)}</small>
+                    </article>
+                  ))
+                ) : (
+                  <p>No published updates.</p>
+                )}
+              </section>
+            </div>
             <section className="talent-card">
-              <h3>Registrations</h3>
-              {p.registrations.map((r, i) => (
-                <p key={i}>
-                  {r.tryout} · {r.status}
-                </p>
-              ))}
-            </section>
-            <section className="talent-card">
-              <h3>Event updates</h3>
-              {p.notices.length ? (
-                p.notices.map((n, i) => (
-                  <article key={i}>
-                    <h4>{n.title}</h4>
-                    <p>{n.body}</p>
-                    <small>{n.updated_at.slice(0, 10)}</small>
-                  </article>
-                ))
+              <h3>Session schedule</h3>
+              {scheduleResult?.error ? (
+                <PanelUnavailable label="Session schedule" />
+              ) : !sessions.length ? (
+                <p>No sessions scheduled.</p>
               ) : (
-                <p>No published updates.</p>
-              )}
-            </section>
-          </div>
-          <section className="talent-card">
-            <h3>Session schedule</h3>
-            {scheduleResult.error ? (
-              <PanelUnavailable label="Session schedule" />
-            ) : (
-              schedule
-                .filter(
-                  (s) => s.organization_id === p.organization_id && s.athlete_id === p.athlete_id,
-                )
-                .map((s, i) => (
+                sessions.map((s, i) => (
                   <p key={i}>
                     <strong>
                       {s.event}: {s.session}
@@ -171,38 +179,34 @@ export default async function Page() {
                     {s.checked_in ? 'Checked in' : 'Check in with event staff'}
                   </p>
                 ))
-            )}
-            <p>Follow published event updates for arrival and equipment instructions.</p>
-          </section>
-          <details className="talent-editor">
-            <summary>Register for another event</summary>
-            <p>
-              Reuse this athlete’s name and birth date. Review current questions and consent before
-              submitting; event availability is checked on the registration page.
-            </p>
-            {optionResult.error ? (
-              <PanelUnavailable label="Registration options" />
-            ) : (
-              registrationOptions
-                .filter(
-                  (o) => o.organization_id === p.organization_id && o.athlete_id === p.athlete_id,
-                )
-                .map((o) => (
+              )}
+              <p>Follow published event updates for arrival and equipment instructions.</p>
+            </section>
+            <details className="talent-editor">
+              <summary>Register for another event</summary>
+              <p>
+                Reuse this athlete’s name and birth date. Review current questions and consent
+                before submitting; event availability is checked on the registration page.
+              </p>
+              {optionResult?.error ? (
+                <PanelUnavailable label="Registration options" />
+              ) : !options.length ? (
+                <p>No other events listed.</p>
+              ) : (
+                options.map((o) => (
                   <p key={o.slug}>
                     <Link href={`/register/${o.slug}?athlete=${p.athlete_id}`}>{o.name}</Link>
                   </p>
                 ))
-            )}
-          </details>
-          <h3>Offers and next steps</h3>
-          {offerResult.error ? (
-            <PanelUnavailable label="Offers" />
-          ) : (
-            offers
-              .filter(
-                (o) => o.organization_id === p.organization_id && o.athlete_id === p.athlete_id,
-              )
-              .map((o) => (
+              )}
+            </details>
+            <h3>Offers and next steps</h3>
+            {offerResult?.error ? (
+              <PanelUnavailable label="Offers" />
+            ) : !athleteOffers.length ? (
+              <p>No offers yet.</p>
+            ) : (
+              athleteOffers.map((o) => (
                 <article className="talent-card" key={o.scenario_id}>
                   <h4>{o.team}</h4>
                   <p>
@@ -218,78 +222,79 @@ export default async function Page() {
                     )}
                 </article>
               ))
-          )}
-          <h3>Approved feedback and development</h3>
-          {p.feedback.length ? (
-            p.feedback.map((f, i) => (
-              <article className="talent-card" key={i}>
-                <h4>{f.title}</h4>
-                <p>{f.body}</p>
-                {f.strengths && (
+            )}
+            <h3>Approved feedback and development</h3>
+            {p.feedback.length ? (
+              p.feedback.map((f, i) => (
+                <article className="talent-card" key={i}>
+                  <h4>{f.title}</h4>
+                  <p>{f.body}</p>
+                  {f.strengths && (
+                    <p>
+                      <strong>Strengths:</strong> {f.strengths}
+                    </p>
+                  )}
+                  {f.development_areas && (
+                    <p>
+                      <strong>Development:</strong> {f.development_areas}
+                    </p>
+                  )}
+                  {f.recommendation && (
+                    <p>
+                      <strong>Next steps:</strong> {f.recommendation}
+                    </p>
+                  )}
+                  {f.due_on && <p>Target: {f.due_on}</p>}
+                  {f.video_url && (
+                    <a href={f.video_url} target="_blank" rel="noreferrer">
+                      View video evidence
+                    </a>
+                  )}
+                </article>
+              ))
+            ) : (
+              <p>No feedback has been approved for sharing yet.</p>
+            )}
+            <h3>Event fees</h3>
+            {p.fees.length ? (
+              p.fees.map((f, i) => (
+                <article className="talent-card" key={i}>
+                  <h4>{f.description}</h4>
                   <p>
-                    <strong>Strengths:</strong> {f.strengths}
+                    {f.currency} {(f.amount_cents / 100).toFixed(2)} charged ·{' '}
+                    {(f.paid_cents / 100).toFixed(2)} paid · {(f.refunded_cents / 100).toFixed(2)}{' '}
+                    refunded · {(f.waived_cents / 100).toFixed(2)} waived
                   </p>
-                )}
-                {f.development_areas && (
+                  <strong>
+                    Balance {f.currency}{' '}
+                    {(
+                      (f.amount_cents - f.paid_cents + f.refunded_cents - f.waived_cents) /
+                      100
+                    ).toFixed(2)}
+                  </strong>
                   <p>
-                    <strong>Development:</strong> {f.development_areas}
+                    Due {f.due_on || 'not specified'}. Contact your organizer for payment
+                    instructions.
                   </p>
-                )}
-                {f.recommendation && (
-                  <p>
-                    <strong>Next steps:</strong> {f.recommendation}
-                  </p>
-                )}
-                {f.due_on && <p>Target: {f.due_on}</p>}
-                {f.video_url && (
-                  <a href={f.video_url} target="_blank" rel="noreferrer">
-                    View video evidence
-                  </a>
-                )}
-              </article>
-            ))
-          ) : (
-            <p>No feedback has been approved for sharing yet.</p>
-          )}
-          <h3>Event fees</h3>
-          {p.fees.length ? (
-            p.fees.map((f, i) => (
-              <article className="talent-card" key={i}>
-                <h4>{f.description}</h4>
-                <p>
-                  {f.currency} {(f.amount_cents / 100).toFixed(2)} charged ·{' '}
-                  {(f.paid_cents / 100).toFixed(2)} paid · {(f.refunded_cents / 100).toFixed(2)}{' '}
-                  refunded · {(f.waived_cents / 100).toFixed(2)} waived
+                </article>
+              ))
+            ) : (
+              <p>No event fees recorded.</p>
+            )}
+            <details className="talent-editor">
+              <summary>Corrections and requests</summary>
+              {p.corrections.map((r, i) => (
+                <p key={i}>
+                  {r.request_text}
+                  <br />
+                  {r.status}: {r.response || 'Awaiting organizer review'}
                 </p>
-                <strong>
-                  Balance {f.currency}{' '}
-                  {(
-                    (f.amount_cents - f.paid_cents + f.refunded_cents - f.waived_cents) /
-                    100
-                  ).toFixed(2)}
-                </strong>
-                <p>
-                  Due {f.due_on || 'not specified'}. Contact your organizer for payment
-                  instructions.
-                </p>
-              </article>
-            ))
-          ) : (
-            <p>No event fees recorded.</p>
-          )}
-          <details className="talent-editor">
-            <summary>Corrections and requests</summary>
-            {p.corrections.map((r, i) => (
-              <p key={i}>
-                {r.request_text}
-                <br />
-                {r.status}: {r.response || 'Awaiting organizer review'}
-              </p>
-            ))}
-            <CorrectionForm organizationId={p.organization_id} athleteId={p.athlete_id} />
-          </details>
-        </section>
-      ))}
+              ))}
+              <CorrectionForm organizationId={p.organization_id} athleteId={p.athlete_id} />
+            </details>
+          </section>
+        );
+      })}
     </main>
   );
 }

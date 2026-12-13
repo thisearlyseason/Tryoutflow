@@ -9,7 +9,7 @@ export const metadata: Metadata = marketingMetadata({
 export default function SupportPage() {
   return (
     <article className="mx-auto max-w-3xl px-4 py-16 sm:px-6">
-      <p className="eyebrow">Gameday Sports</p>
+      <p className="eyebrow">GameDay Technologies</p>
       <h1 className="mt-4 text-4xl font-black">TryoutFlow support</h1>
       <p className="mt-6 text-lg leading-8">
         For help with your web, iOS, or Android account, email our monitored support inbox:{' '}

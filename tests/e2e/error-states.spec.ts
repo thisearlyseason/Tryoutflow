@@ -13,6 +13,7 @@ test('offline evaluation saves locally, reconnects once, and survives refresh', 
   scenario,
 }) => {
   const monitor = await signInAs(page, scenario.users.evaluatorThree, scenario.organizationSlug);
+  await page.clock.install();
   await page.goto(
     `/app/${scenario.organizationSlug}/evaluate/session/${scenario.ids.session}/athletes/${scenario.ids.registrationD}`,
   );
@@ -26,11 +27,15 @@ test('offline evaluation saves locally, reconnects once, and survives refresh', 
     }
   });
 
+  await expect(page.getByLabel('Private evaluator note')).toBeEnabled();
   await setOffline(context);
+  // Keep the three edits within one autosave window even on a slow browser.
+  await page.clock.pauseAt(Date.now() + 1000);
   await page.getByRole('radio', { name: 'Control score 2 of 10' }).click();
   await page.getByRole('radio', { name: 'Finish score 10 of 10' }).click();
   await page.getByLabel('Private evaluator note').fill('Task 31 durable offline note');
   await page.getByRole('button', { name: 'Save now' }).click();
+  await page.clock.resume();
   await expect(page.getByRole('status')).toContainText('Saved on device');
   expect(mutations).toBe(0);
 

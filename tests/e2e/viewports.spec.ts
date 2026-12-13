@@ -128,6 +128,25 @@ test('tryout wizard, check-in, and mobile evaluation stay overflow-free across t
     await expect(
       evaluationPage.getByRole('button', { name: 'Complete evaluation' }),
     ).toBeInViewport();
+    await evaluationPage.getByLabel('Private evaluator note').focus();
+    const navigation = evaluationPage.locator('.mobile-nav-bar');
+    await expect(navigation).toBeVisible();
+    for (const name of ['Save now', 'Complete evaluation']) {
+      const action = evaluationPage.getByRole('button', { name });
+      await expect(action).toBeInViewport({ ratio: 1 });
+      await expect
+        .poll(
+          async () => {
+            const [button, bar] = await Promise.all([
+              action.boundingBox(),
+              navigation.boundingBox(),
+            ]);
+            return button && bar && button.y + button.height <= bar.y;
+          },
+          { message: name + ' clears the fixed mobile navigation' },
+        )
+        .toBe(true);
+    }
     evaluationMonitor.assertClean();
   } finally {
     await evaluationContext.close();

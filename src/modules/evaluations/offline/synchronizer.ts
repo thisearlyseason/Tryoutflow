@@ -191,6 +191,7 @@ export class EvaluationSynchronizer {
       if (this.options.online && !this.options.online()) return;
       const entry = await this.options.repository.nextPendingMutation(this.options.scope, {
         now: this.now(),
+        onDeferred: (deadline) => this.scheduleRetry(deadline, generation),
       });
       if (!entry || (generation !== null && !this.isActive(generation))) return;
       let receipt: EvaluationMutationReceipt;

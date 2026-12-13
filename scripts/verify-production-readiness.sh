@@ -205,7 +205,7 @@ run_stage 'supervised integration suite pass 2' "${NPM[@]}" run test:integration
 run_stage 'provider contract suite' "${NPM[@]}" run test:contract
 
 run_stage 'production build' env NEXT_PUBLIC_APP_URL="$PUBLIC_BUILD_ORIGIN" "${NPM[@]}" run build
-run_stage 'production marketing artifact gate' "${NPM[@]}" run test:marketing:production
+run_stage 'production marketing artifact gate' "${NPM[@]}" run test:marketing:production -- --browser
 run_stage 'local visual demo identity' env TRYOUTFLOW_LOCAL_DEMO_PASSWORD="$VISUAL_DEMO_PASSWORD" "${NPM[@]}" run demo:local -- --visual
 run_stage 'canonical visual regression' env TRYOUTFLOW_LOCAL_DEMO_PASSWORD="$VISUAL_DEMO_PASSWORD" "${NPM[@]}" run test:visual
 run_stage 'strict five-project browser gate' "${NPM[@]}" run test:e2e -- --retries=0

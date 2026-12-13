@@ -1,3 +1,4 @@
+import { MARKETING_PATHS } from '../../scripts/verify-marketing-production.mjs';
 import { NextRequest } from 'next/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -28,18 +29,11 @@ describe('proxy public marketing boundary', () => {
   });
 
   it.each([
-    '/',
+    ...MARKETING_PATHS,
     '/?campaign=fall',
-    '/features',
     '/features/?campaign=fall',
-    '/for/teams',
     '/for/teams/',
-    '/for/clubs',
-    '/for/associations',
-    '/pricing',
-    '/demo',
-    '/privacy',
-    '/terms',
+    '/delete-account/?source=mobile',
   ])(
     'does not create an auth client or fetch a user for public marketing path %s',
     async (path) => {
@@ -68,6 +62,9 @@ describe('proxy public marketing boundary', () => {
     '/for/teams.json',
     '/for/teams/extra',
     '/privacy-policy',
+    '/api/account/deletion',
+    '/delete-account/confirm',
+    '/support/internal',
   ])('keeps non-marketing path %s behind the auth client boundary', async (path) => {
     getUser.mockResolvedValue({ data: { user: null }, error: null });
 

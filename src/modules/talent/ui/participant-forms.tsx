@@ -2,7 +2,7 @@
 
 import { FeedbackButton } from '@/components/ui/button';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   respondOffer,
@@ -18,7 +18,8 @@ export function CorrectionForm({
   athleteId: string;
 }) {
   const [text, setText] = useState('');
-  const [id] = useState(() => crypto.randomUUID());
+  const field = useRef<HTMLTextAreaElement>(null);
+  const [id, setId] = useState(() => crypto.randomUUID());
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -28,6 +29,7 @@ export function CorrectionForm({
       className="talent-form"
       onSubmit={async (e) => {
         e.preventDefault();
+        if (busy || saved) return;
         setBusy(true);
         try {
           const r = await requestCorrection({
@@ -51,6 +53,8 @@ export function CorrectionForm({
       <label>
         Request a profile correction
         <textarea
+          ref={field}
+          readOnly={busy || saved}
           required
           maxLength={4000}
           value={text}
@@ -62,6 +66,21 @@ export function CorrectionForm({
         {busy ? 'Saving…' : saved ? 'Request saved' : 'Submit correction request'}
       </FeedbackButton>
       <p role="status">{message}</p>
+      {saved && (
+        <FeedbackButton
+          type="button"
+          className="button-secondary"
+          onClick={() => {
+            setId(crypto.randomUUID());
+            setText('');
+            setMessage('');
+            setSaved(false);
+            field.current?.focus();
+          }}
+        >
+          Start another request
+        </FeedbackButton>
+      )}
     </form>
   );
 }

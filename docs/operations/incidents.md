@@ -8,6 +8,28 @@
 
 Assign one incident commander and one recorder. Open a timestamped timeline, name affected environments/components, and use privacy-safe identifiers only.
 
+## Interpreting health signals
+
+An anonymous GET to `/api/health` checks database reachability. Expect HTTP 200 with
+only `{"status":"ok"}`, no-store caching and variation by Cookie. Treat a timeout,
+503 or unexpected response as a failed check. A successful coarse response says
+nothing about queue delivery or synchronization.
+
+For an authorized platform check, require all five aggregate counts. Missing
+details can mean expired authority or unavailable metrics. Record that sample
+as unavailable, verify access and check `/platform/health` before drawing any
+conclusion about recovery. Never substitute zero for a missing count. Monitor
+scheduler invocations and analytics consumption separately.
+
+### Slow workflow analytics
+
+The best-effort workflow publisher sets a one-second deadline per enqueue and
+requests HTTP cancellation on timeout. A timeout leaves delivery uncertain.
+Check the outbox by correlation ID before attributing a missing event to a
+failed business action. Never repeat a check-in or registration to regenerate
+analytics. Investigate repeated `analytics.enqueue` failures separately from
+consumer lag. The evaluation mutation endpoint does not use this publisher.
+
 ## First 15 minutes
 
 1. Confirm the signal without pasting payloads or secrets. Check public `/api/health`, then authorized `/platform/health`.

@@ -25,7 +25,7 @@ export function DemoWorkspace() {
   const demo = useDemo();
   if (!demo.state)
     return (
-      <p className="p-8" role="status">
+      <p className="min-h-screen p-8" role="status">
         Preparing your sample tryout…
       </p>
     );

@@ -75,5 +75,5 @@ export function serializeAnalyticsEvent(event: unknown): RecordedAnalyticsEvent 
 }
 
 export interface AnalyticsProvider {
-  track(event: AnalyticsEvent): Promise<void>;
+  track(event: AnalyticsEvent, signal?: AbortSignal): Promise<void>;
 }

@@ -13,6 +13,8 @@ const publicMarketingPaths = new Set([
   '/pricing',
   '/demo',
   '/how-to',
+  '/support',
+  '/delete-account',
   '/privacy',
   '/terms',
   '/fonts/manrope/Manrope-Variable.ttf',

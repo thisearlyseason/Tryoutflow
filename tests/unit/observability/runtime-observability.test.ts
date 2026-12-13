@@ -1,3 +1,4 @@
+import { createClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi } from 'vitest';
 
 import {
@@ -84,6 +85,103 @@ describe('runtime observability adapters', () => {
       } as never),
     ).rejects.toThrow('privacy-safe analytics event');
     expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('cancels stalled analytics and returns even if the transport ignores cancellation', async () => {
+    vi.useFakeTimers();
+    try {
+      let failLate!: (error: Error) => void;
+      const pending = new Promise<never>((_, reject) => {
+        failLate = reject;
+      });
+      const abortSignal = vi.fn((_signal: AbortSignal) => pending);
+      const rpc = vi.fn(() => Object.assign(pending, { abortSignal }));
+      const capture = vi.fn();
+      const completed = vi.fn();
+      const result = trackWorkflowSafely(
+        new SupabaseAnalyticsProvider({ rpc }),
+        {
+          name: 'workflow.completed',
+          workflow: 'checkin',
+          organizationId,
+          correlationId: createCorrelationId(),
+        },
+        capture,
+      ).then(completed);
+      const signal = abortSignal.mock.calls[0]![0];
+      await vi.advanceTimersByTimeAsync(999);
+      expect(signal.aborted).toBe(false);
+      expect(completed).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(signal.aborted).toBe(true);
+      expect(completed).toHaveBeenCalledOnce();
+      await result;
+      failLate(new Error('late failure'));
+      await vi.advanceTimersByTimeAsync(1000);
+      expect(capture).toHaveBeenCalledOnce();
+      expect(rpc).toHaveBeenCalledOnce();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('passes cancellation through the Supabase client to the pending HTTP request', async () => {
+    const aborted = vi.fn();
+    const transport = vi.fn<typeof fetch>(
+      (_input, init) =>
+        new Promise<Response>((_, reject) => {
+          init?.signal?.addEventListener(
+            'abort',
+            () => {
+              aborted();
+              reject(new DOMException('Cancelled', 'AbortError'));
+            },
+            { once: true },
+          );
+        }),
+    );
+    const client = createClient('https://synthetic.example.org', 'test-key', {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      global: { fetch: transport },
+    });
+    const capture = vi.fn();
+    await trackWorkflowSafely(
+      new SupabaseAnalyticsProvider(client),
+      {
+        name: 'workflow.completed',
+        workflow: 'checkin',
+        organizationId,
+        correlationId: createCorrelationId(),
+      },
+      capture,
+    );
+    expect(transport).toHaveBeenCalledOnce();
+    expect(aborted).toHaveBeenCalledOnce();
+    expect(capture).toHaveBeenCalledOnce();
+  });
+
+  it('clears the deadline when a slow enqueue succeeds within budget', async () => {
+    vi.useFakeTimers();
+    try {
+      const capture = vi.fn();
+      const provider = { track: () => new Promise<void>((resolve) => setTimeout(resolve, 750)) };
+      const result = trackWorkflowSafely(
+        provider,
+        {
+          name: 'workflow.completed',
+          workflow: 'registration',
+          organizationId,
+          correlationId: createCorrelationId(),
+        },
+        capture,
+      );
+      await vi.advanceTimersByTimeAsync(750);
+      await result;
+      expect(vi.getTimerCount()).toBe(0);
+      expect(capture).not.toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('never lets analytics or logging sink failure break the completed core write', async () => {

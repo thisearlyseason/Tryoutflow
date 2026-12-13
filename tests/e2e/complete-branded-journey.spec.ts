@@ -1,6 +1,6 @@
 import { resolve } from 'node:path';
 
-import type { Page } from '@playwright/test';
+import type { Locator, Page } from '@playwright/test';
 
 import { signInAs } from './helpers/auth';
 import { task30AuthBrowserAddress } from './helpers/environment';
@@ -17,6 +17,19 @@ import {
 
 const logoFixture = resolve('tests/fixtures/branding/organization-logo.png');
 const replacementLogoFixture = resolve('tests/fixtures/branding/organization-logo-replacement.png');
+
+// Visibility alone can precede the image response. Finish loading before resizing,
+// navigating or replacing an asset so the browser need not cancel its request.
+async function expectLoadedLogo(logo: Locator) {
+  await expect
+    .poll(() =>
+      logo.evaluate(
+        (element) =>
+          element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0,
+      ),
+    )
+    .toBe(true);
+}
 
 async function expectNoHorizontalOverflow(page: Page, label: string) {
   await expect
@@ -84,11 +97,13 @@ test('isolated owner completes the branded tryout journey and removes the logo c
     .getByRole('region', { name: 'Organization logo' })
     .getByRole('img', { name: `${scenario.organizationName} logo` });
   await expect(settingsPreview).toBeVisible();
+  await expectLoadedLogo(settingsPreview);
   await expect(settingsPreview).toHaveAttribute('src', /\/logo\?v=/u);
   const initialSidebarLogo = page.locator('.app-sidebar .app-organization img');
   await expect(initialSidebarLogo).toBeVisible();
   await expect(initialSidebarLogo).toHaveAttribute('alt', '');
   await expect(initialSidebarLogo).toHaveAttribute('aria-hidden', 'true');
+  await expectLoadedLogo(initialSidebarLogo);
   const initialLogoResponse = await page.request.get(
     `/api/organizations/${scenario.organizationSlug}/logo`,
   );
@@ -106,6 +121,7 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   await expect(mobileLogo).toBeVisible();
   await expect(mobileLogo).toHaveAttribute('alt', '');
   await expect(mobileLogo).toHaveAttribute('aria-hidden', 'true');
+  await expectLoadedLogo(mobileLogo);
   await expectNoHorizontalOverflow(page, 'mobile organization settings');
 
   await page.setViewportSize({ width: 1366, height: 900 });
@@ -140,6 +156,7 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   await expect(page.getByLabel('Timezone')).toHaveValue('America/Edmonton');
   await expect(page.getByLabel('Registration opens')).toHaveValue(registrationOpens!);
   await expect(page.getByLabel('Registration closes')).toHaveValue(registrationCloses!);
+  await expectLoadedLogo(initialSidebarLogo);
   await page.reload();
   await expect(page.getByLabel('Tryout name')).toHaveValue(tryoutName);
   await expect(page.getByLabel('Registration closes')).toHaveValue(registrationCloses!);
@@ -258,6 +275,7 @@ test('isolated owner completes the branded tryout journey and removes the logo c
     await expect(publicLogo).toBeVisible();
     await expect(publicLogo).toHaveAttribute('alt', '');
     await expect(publicLogo).toHaveAttribute('aria-hidden', 'true');
+    await expectLoadedLogo(publicLogo);
     await expect(
       publicPage.getByRole('heading', { name: `Register for ${tryoutName}` }),
     ).toBeVisible();
@@ -467,14 +485,7 @@ test('isolated owner completes the branded tryout journey and removes the logo c
       await expect(evaluatorLogo).toBeVisible();
       await expect(evaluatorLogo).toHaveAttribute('alt', '');
       await expect(evaluatorLogo).toHaveAttribute('aria-hidden', 'true');
-      await expect
-        .poll(() =>
-          evaluatorLogo.evaluate(
-            (element) =>
-              element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0,
-          ),
-        )
-        .toBe(true);
+      await expectLoadedLogo(evaluatorLogo);
       expectCancellableNextRscRequest(
         evaluationMonitor,
         `${baseURL}/app/${scenario.organizationSlug}/evaluate`,
@@ -559,6 +570,8 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   }
 
   await page.goto(settingsPath);
+  await expectLoadedLogo(settingsPreview);
+  await expectLoadedLogo(initialSidebarLogo);
   await page.getByLabel('Choose logo').setInputFiles(replacementLogoFixture);
   expectCancellableServerAction(ownerMonitor, page, 'organization logo replacement redirect');
   await page.getByRole('button', { name: 'Replace logo' }).click();
@@ -579,14 +592,8 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   await expect(replacementLogo).toHaveAttribute('alt', '');
   await expect(replacementLogo).toHaveAttribute('aria-hidden', 'true');
   await expect.poll(() => replacementLogo.getAttribute('src')).not.toBe(initialLogoSrc);
-  await expect
-    .poll(() =>
-      replacementLogo.evaluate(
-        (element) =>
-          element instanceof HTMLImageElement && element.complete && element.naturalWidth > 0,
-      ),
-    )
-    .toBe(true);
+  await expectLoadedLogo(replacementLogo);
+  await expectLoadedLogo(settingsPreview);
   expectCancellableServerAction(ownerMonitor, page, 'organization logo removal redirect');
   await page.getByRole('button', { name: 'Remove logo' }).click();
   await expect(page.getByRole('status')).toHaveText('Organization logo removed.');
