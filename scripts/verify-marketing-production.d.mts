@@ -1,4 +1,4 @@
-export const MARKETING_PATHS: readonly string[];
+export declare const MARKETING_PATHS: readonly string[];
 
 export function assertMarketingProductionResponse(response: {
   body: string;
