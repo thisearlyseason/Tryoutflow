@@ -5,6 +5,26 @@ on:
   pull_request:
 
 jobs:
+  recovery:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install recovery tools
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends age postgresql-16
+          echo '/usr/lib/postgresql/16/bin' >> "$GITHUB_PATH"
+      - name: Restore an encrypted synthetic database and verify tenant isolation
+        run: |
+          postgres --version
+          age --version
+          python3 -B -m unittest discover -s scripts/backups -p 'test_*.py' -v
+
   verify:
     runs-on: ubuntu-latest
     # The release script alone exceeded 45 minutes on the local Ubuntu runner.

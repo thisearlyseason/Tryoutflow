@@ -21,3 +21,7 @@ supabase/.temp/
 /output/team-workspaces/
 /output/playwright/team-workspaces/
 .vercel
+
+# Python backup tooling
+__pycache__/
+*.pyc

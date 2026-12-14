@@ -60,45 +60,53 @@ describe('Resend webhook boundary', () => {
     expect(response.headers.get('allow')).toBe('POST');
   });
 
-  it('verifies the official raw-body signature and applies one bounded event', async () => {
-    const secretBytes = Buffer.from('task23-webhook-secret-material-32!');
-    const secret = `whsec_${secretBytes.toString('base64')}`;
-    const id = 'msg_task23signed001';
-    const timestamp = String(Math.floor(Date.now() / 1000));
-    const payload = JSON.stringify({
-      type: 'email.delivered',
-      created_at: new Date().toISOString(),
-      data: {
-        email_id: '11111111-1111-4111-8111-111111111111',
-        tags: { message_id: '22222222-2222-4222-8222-222222222222' },
-      },
-    });
-    const signature = createHmac('sha256', secretBytes)
-      .update(`${id}.${timestamp}.${payload}`)
-      .digest('base64');
-    vi.stubEnv('RESEND_API_KEY', `re_${'x'.repeat(30)}`);
-    vi.stubEnv('RESEND_WEBHOOK_SECRET', secret);
-    const response = await POST(
-      new Request('https://tryoutflow.example/api/webhooks/resend', {
-        method: 'POST',
-        headers: {
-          'content-type': 'application/json',
-          'svix-id': id,
-          'svix-timestamp': timestamp,
-          'svix-signature': `v1,${signature}`,
+  it.each(['delivered', 'bounced', 'suppressed', 'complained'])(
+    'verifies a signed email.%s and forwards its tagged event exactly once',
+    async (kind) => {
+      const secretBytes = Buffer.from('task23-webhook-secret-material-32!');
+      const secret = `whsec_${secretBytes.toString('base64')}`;
+      const id = 'msg_task23signed001';
+      const timestamp = String(Math.floor(Date.now() / 1000));
+      const payload = JSON.stringify({
+        type: `email.${kind}`,
+        created_at: new Date().toISOString(),
+        data: {
+          email_id: '11111111-1111-4111-8111-111111111111',
+          tags: { message_id: '22222222-2222-4222-8222-222222222222' },
         },
-        body: payload,
-      }),
-    );
-    expect(response.status).toBe(200);
-    expect(rpc).toHaveBeenCalledWith(
-      'apply_resend_delivery_event',
-      expect.objectContaining({
-        p_event_id: id,
-        p_message_id: '22222222-2222-4222-8222-222222222222',
-      }),
-    );
-  });
+      });
+      const signature = createHmac('sha256', secretBytes)
+        .update(`${id}.${timestamp}.${payload}`)
+        .digest('base64');
+      vi.stubEnv('RESEND_API_KEY', `re_${'x'.repeat(30)}`);
+      vi.stubEnv('RESEND_WEBHOOK_SECRET', secret);
+      rpc.mockResolvedValueOnce({ data: kind, error: null });
+      const response = await POST(
+        new Request('https://tryoutflow.example/api/webhooks/resend', {
+          method: 'POST',
+          headers: {
+            'content-type': 'application/json',
+            'svix-id': id,
+            'svix-timestamp': timestamp,
+            'svix-signature': `v1,${signature}`,
+          },
+          body: payload,
+        }),
+      );
+      expect(response.status).toBe(200);
+      expect(await response.json()).toEqual({ outcome: 'accepted' });
+      expect(rpc).toHaveBeenCalledTimes(1);
+      expect(rpc).toHaveBeenCalledWith(
+        'apply_resend_delivery_event',
+        expect.objectContaining({
+          p_event_id: id,
+          p_event_type: kind,
+          p_provider_message_id: '11111111-1111-4111-8111-111111111111',
+          p_message_id: '22222222-2222-4222-8222-222222222222',
+        }),
+      );
+    },
+  );
 
   it('acknowledges a signed email from another product without touching TryoutFlow data', async () => {
     const secretBytes = Buffer.from('task23-webhook-secret-material-32!');
