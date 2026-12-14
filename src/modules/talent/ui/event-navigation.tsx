@@ -35,18 +35,20 @@ export function EventNavigation({ base, links }: { base: string; links: string[]
           </Link>
         ))}
       </nav>
-      <nav className="talent-tabs talent-event-sections" aria-label="Tryout workspace">
-        {activeLinks.map(([path, label]) => (
-          <Link
-            key={path}
-            prefetch={false}
-            aria-current={path === section ? 'page' : undefined}
-            href={`${base}/${path}`}
-          >
-            {label}
-          </Link>
-        ))}
-      </nav>
+      {(activeLinks.length !== 1 || activeLinks[0]?.[1] !== current.label) && (
+        <nav className="talent-tabs talent-event-sections" aria-label="Tryout workspace">
+          {activeLinks.map(([path, label]) => (
+            <Link
+              key={path}
+              prefetch={false}
+              aria-current={path === section ? 'page' : undefined}
+              href={`${base}/${path}`}
+            >
+              {label}
+            </Link>
+          ))}
+        </nav>
+      )}
       <label className="talent-event-mobile">
         Go to section
         <ChevronDown size={16} aria-hidden="true" />

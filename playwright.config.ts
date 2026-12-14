@@ -40,6 +40,7 @@ export default defineConfig({
   testMatch: [
     'accessibility.spec.ts',
     'critical-lifecycle.spec.ts',
+    'workspace-continuity.spec.ts',
     'error-states.spec.ts',
     'role-denials.spec.ts',
     'concurrency-and-replay.spec.ts',

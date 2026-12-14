@@ -49,7 +49,7 @@ export function IdentityForm({
         }
       }}
     >
-      <h3>{athlete ? 'Correct athlete identity' : 'Add a prospect'}</h3>
+      {athlete ? <h3>Correct athlete identity</h3> : <h1>Add a prospect</h1>}
       <p className="talent-meta">A prospect can be scouted before registering for a tryout.</p>
       <div className="talent-form-grid">
         <label>

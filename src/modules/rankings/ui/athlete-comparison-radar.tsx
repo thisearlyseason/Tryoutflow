@@ -22,7 +22,7 @@ export function AthleteComparisonRadar({ athletes }: { athletes: AthleteComparis
       aria-label="Athlete Profile comparison"
       className="mb-5 rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-surface)] p-4 sm:p-6"
     >
-      <h3>Athlete Profile comparison</h3>
+      <h2>Athlete profile comparison</h2>
       <p className="my-2 text-sm text-[var(--color-text-muted)]">
         Completed evaluation averages on a 100-point scale. Only matching criterion IDs from the
         same form version are overlaid.

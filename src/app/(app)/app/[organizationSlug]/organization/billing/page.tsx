@@ -166,7 +166,7 @@ export default async function BillingPage({
   return (
     <section aria-labelledby="billing-heading" className="workspace-stack">
       <PageHeader
-        description="Subscription access changes only after TryoutFlow processes a verified provider webhook."
+        description="Review your current plan and manage billing for this workspace."
         eyebrow="Owner-only"
         title="Billing"
       />
@@ -175,8 +175,8 @@ export default async function BillingPage({
       </h2>
       <div className="workspace-card">
         <p className="max-w-3xl text-[var(--color-text-muted)]">
-          Subscription access changes only after TryoutFlow processes a verified provider webhook.
-          Returning from checkout does not activate a plan by itself.
+          Your plan updates when the payment provider confirms the change. If you just finished
+          checkout, wait a moment and refresh this page.
         </p>
         {returnState === 'complete' ? (
           <p

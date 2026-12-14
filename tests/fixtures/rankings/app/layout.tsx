@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 
 import '../../../../src/app/globals.css';
+import '../../../../src/app/product.css';
+import '../../../../src/app/sports-workspace.css';
+import '../../../../src/modules/talent/ui/talent.css';
 
 export const metadata = { title: 'TryoutFlow rankings fixture' };
 

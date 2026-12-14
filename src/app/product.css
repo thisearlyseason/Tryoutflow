@@ -958,3 +958,102 @@ button[aria-busy='true']::before {
     display: none;
   }
 }
+
+/* Keep account actions together and leave room for mobile keyboards. */
+.auth-card .auth-footer form {
+  margin: 0;
+}
+.auth-footer {
+  display: grid;
+  gap: var(--space-2);
+}
+.auth-footer nav {
+  align-items: center;
+}
+.auth-footer a {
+  line-height: 1.4;
+  text-underline-offset: 0.2em;
+}
+.workspace-address-preview {
+  margin: -0.25rem 0 0;
+  color: var(--color-text-muted);
+  font-size: 0.875rem;
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+}
+@media (min-width: 900px) {
+  .auth-proof {
+    background:
+      linear-gradient(180deg, rgba(5, 18, 35, 0.5), rgba(5, 18, 35, 0.84) 42%, #07182b 96%),
+      url('/images/tryout-training-hero.webp') center / cover,
+      #07182b;
+  }
+  .auth-proof .auth-kicker {
+    color: #d6ff60;
+  }
+  .auth-proof-list li::before {
+    border-color: #d6ff60;
+  }
+  .workspace-search:focus-within {
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px var(--color-info-surface);
+  }
+  .workspace-search-results {
+    max-height: min(65dvh, 30rem);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+  .workspace-search-results a {
+    min-height: 44px;
+    gap: 0.75rem;
+    border-radius: 6px;
+  }
+  .workspace-search-results a:focus-visible {
+    outline-offset: -2px;
+    background: var(--color-info-surface);
+  }
+}
+@media (max-width: 899px) {
+  .auth-page {
+    padding: clamp(0.5rem, 3vw, 1.5rem);
+  }
+  .auth-proof {
+    padding: 0.625rem 1.25rem;
+  }
+  .auth-brand .brand-symbol {
+    width: 52px;
+    height: 52px;
+  }
+  .auth-card {
+    min-width: 0;
+    padding: clamp(1rem, 5vw, 2rem);
+  }
+  .auth-card .field-control {
+    font-size: 1rem;
+  }
+  .auth-card h1 {
+    font-size: clamp(1.6rem, 6vw, 2rem);
+  }
+}
+
+.mobile-workspace-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.mobile-workspace-actions a {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  border-radius: 10px;
+  background: #1c3047;
+  color: #f8fbff;
+}
+.mobile-workspace-actions a:focus-visible {
+  outline: 3px solid var(--desk-lime, #d6ff60);
+}

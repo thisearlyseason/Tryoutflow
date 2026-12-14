@@ -18,7 +18,7 @@ export default async function AssignedAthletesPage({
     <section aria-labelledby="assigned-athletes-heading" className="grid min-w-0 gap-5">
       <header>
         <p className="eyebrow">{loaded.value.session.name}</p>
-        <h2 id="assigned-athletes-heading">Assigned athletes</h2>
+        <h1 id="assigned-athletes-heading">Assigned athletes</h1>
         <p className="mt-2 text-[var(--color-text-muted)]">
           Only athletes in your active evaluator assignment are shown.
         </p>

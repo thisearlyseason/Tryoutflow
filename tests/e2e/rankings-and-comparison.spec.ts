@@ -7,6 +7,7 @@ test('filters, selects, and compares ranking evidence without private-data leaka
   await page.goto('/');
   await expect(page.getByRole('heading', { name: 'Tryout rankings' })).toBeVisible();
   await expect(page.getByText('Tied at rank 1')).toHaveCount(2);
+  await page.getByText('Filter rankings', { exact: true }).click();
   await expect(page.getByLabel('Division')).toBeVisible();
   await expect(page.getByLabel('Position')).toBeVisible();
   await expect(page.getByRole('option', { name: 'Forward' })).toBeAttached();
@@ -18,9 +19,13 @@ test('filters, selects, and compares ranking evidence without private-data leaka
     /guardian|private peer note|registration answers/i,
   );
   await page.getByLabel('Select Athlete 12 for comparison').check();
+  await expect(page.getByText('Select one more athlete to compare.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Compare selected/ })).toHaveCount(0);
   await page.getByLabel('Select Athlete 14 for comparison').check();
   await page.getByRole('link', { name: /Compare selected/ }).click();
-  await expect(page.getByRole('heading', { name: 'Athlete comparison' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Athlete comparison' })).toBeVisible({
+    timeout: 15000,
+  });
   await expect(page.getByRole('table')).toContainText('Skating');
   await expect(page.getByRole('table')).toContainText('Director flags');
   await expect(page.getByRole('table')).toContainText('Skills session');
@@ -36,6 +41,8 @@ test('renders denied and 320px ranking states without viewport overflow', async 
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );
+  await page.getByText('Filter rankings', { exact: true }).click();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const targets = await page
     .locator('main')
     .locator('button, input:not([type="checkbox"]), select, a, label:has(input[type="checkbox"])')

@@ -7,5 +7,5 @@ export async function POST(request: NextRequest) {
   const result = await signOut();
   const redirectPath = result.ok ? result.value.redirectTo : '/sign-in?error=sign_out_failed';
 
-  return NextResponse.redirect(trustedRequestUrl(request, redirectPath));
+  return NextResponse.redirect(trustedRequestUrl(request, redirectPath), 303);
 }

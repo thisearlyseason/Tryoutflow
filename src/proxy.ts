@@ -41,6 +41,7 @@ export async function proxy(request: NextRequest) {
   } = await proxyClient.supabase.auth.getUser();
 
   const protectedApplicationPath =
+    (request.method === 'GET' && request.nextUrl.pathname === '/start') ||
     request.nextUrl.pathname === '/app' ||
     request.nextUrl.pathname.startsWith('/app/') ||
     request.nextUrl.pathname === '/platform' ||

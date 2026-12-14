@@ -102,3 +102,15 @@ it('still works and resets when browser storage is blocked', () => {
   });
   expect(screen.getByRole('region', { name: 'Demo overview' })).toBeVisible();
 });
+
+it('carries the checked-in bib into evaluation and links rankings to the draft', () => {
+  render(<DemoWorkspace />);
+  fireEvent.click(screen.getByRole('button', { name: 'Start with check-in' }));
+  fireEvent.change(screen.getByLabelText('Find athlete or number'), { target: { value: ' #18 ' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Check in Demo Athlete 08' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Evaluate Demo Athlete 08' }));
+  expect(screen.getByLabelText('Choose an athlete')).toHaveValue('8');
+  fireEvent.click(screen.getByRole('button', { name: 'View updated rankings' }));
+  fireEvent.click(screen.getByRole('button', { name: /View draft roster/ }));
+  expect(screen.getByRole('heading', { name: /Draft roster/ })).toBeVisible();
+});

@@ -26,7 +26,7 @@ export default async function EvaluatorSessionPage({
     <section aria-labelledby="evaluator-session-heading" className="grid min-w-0 gap-6">
       <header>
         <p className="eyebrow">Evaluator session</p>
-        <h2 id="evaluator-session-heading">{session.name}</h2>
+        <h1 id="evaluator-session-heading">{session.name}</h1>
         <p className="mt-2 text-[var(--color-text-muted)]">
           {completed} of {athletes.length} evaluations completed by you.
         </p>

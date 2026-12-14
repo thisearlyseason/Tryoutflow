@@ -52,6 +52,8 @@ describe('proxy public marketing boundary', () => {
   );
 
   it.each([
+    '/start',
+    '/start?plan=pro',
     '/app',
     '/app/tryout',
     '/sign-in',
@@ -72,7 +74,12 @@ describe('proxy public marketing boundary', () => {
 
     expect(createServerClient).toHaveBeenCalledOnce();
     expect(getUser).toHaveBeenCalledOnce();
-    if (path === '/app' || path.startsWith('/app/')) {
+    if (
+      path === '/start' ||
+      path === '/start?plan=pro' ||
+      path === '/app' ||
+      path.startsWith('/app/')
+    ) {
       expect(response.headers.get('location')).toBe(
         `http://localhost/sign-in?next=${encodeURIComponent(path)}`,
       );

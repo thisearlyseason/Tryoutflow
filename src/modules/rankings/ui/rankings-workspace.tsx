@@ -189,7 +189,7 @@ export function RankingsWorkspace({
               ['coverage', 'Coverage'],
               ['range', 'Evaluator range'],
             ].map(([key, label]) => (
-              <label className="inline-flex items-center gap-2" key={key}>
+              <label className="inline-flex min-h-11 items-center gap-2" key={key}>
                 <input
                   type="checkbox"
                   checked={columns.has(key!)}
@@ -229,17 +229,24 @@ export function RankingsWorkspace({
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <p className="text-sm text-[var(--color-text-muted)]" role="status">
-              {initial.total} athletes ·{' '}
+              {initial.total} {initial.total === 1 ? 'athlete' : 'athletes'} ·{' '}
               <span title={`Generated ${initial.generatedAt}`}>updated results</span>
             </p>
-            <Link
-              aria-disabled={selected.length < 2}
-              className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--color-primary)] px-4 font-bold aria-disabled:pointer-events-none aria-disabled:opacity-50"
-              href={comparisonHref}
-              prefetch={false}
-            >
-              Compare selected ({selected.length}/4)
-            </Link>
+            {selected.length < 2 ? (
+              <p className="text-sm font-medium" aria-live="polite">
+                {selected.length === 0
+                  ? 'Select 2–4 athletes to compare.'
+                  : 'Select one more athlete to compare.'}
+              </p>
+            ) : (
+              <Link
+                className="inline-flex min-h-11 items-center rounded-[var(--radius-control)] border border-[var(--color-primary)] px-4 font-bold"
+                href={comparisonHref}
+                prefetch={false}
+              >
+                Compare selected ({selected.length}/4)
+              </Link>
+            )}
           </div>
 
           <div className="card overflow-x-auto">

@@ -49,7 +49,7 @@ describe('rankings workspace', () => {
       />,
     );
     expect(screen.getByText('Tied at rank 1')).toBeInTheDocument();
-    expect(screen.getByRole('status')).toHaveTextContent('1 athletes · updated results');
+    expect(screen.getByRole('status')).toHaveTextContent('1 athlete · updated results');
     expect(screen.getByText(/evaluations complete/)).toHaveTextContent(
       '2 of 3 evaluations complete',
     );
@@ -75,14 +75,8 @@ describe('rankings workspace', () => {
       'href',
       expect.stringContaining('page=2'),
     );
-    expect(screen.getByRole('link', { name: /compare selected/i })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
-    expect(screen.getByRole('link', { name: /compare selected/i })).toHaveAttribute(
-      'href',
-      './compare?athletes=',
-    );
+    expect(screen.queryByRole('link', { name: /compare selected/i })).not.toBeInTheDocument();
+    expect(screen.getByText('Select 2–4 athletes to compare.')).toBeVisible();
   });
 
   it('never presents missing scores as zero', () => {

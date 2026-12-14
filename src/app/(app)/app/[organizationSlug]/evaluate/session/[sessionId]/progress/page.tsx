@@ -25,7 +25,7 @@ export default async function EvaluationProgressPage({
     <section aria-labelledby="evaluation-progress-heading" className="grid min-w-0 gap-6">
       <header>
         <p className="eyebrow">{session.name}</p>
-        <h2 id="evaluation-progress-heading">Your evaluation progress</h2>
+        <h1 id="evaluation-progress-heading">Your evaluation progress</h1>
         <p className="mt-2 text-[var(--color-text-muted)]">
           This view includes only your own evaluation states. Peer scores and notes stay private.
         </p>

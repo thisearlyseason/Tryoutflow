@@ -1,10 +1,13 @@
 import { expect, test } from '@playwright/test';
 
-test('shows the organization onboarding form', async ({ page }) => {
-  await page.goto('/start');
-  await expect(page.getByRole('heading', { name: 'Set up your organization' })).toBeVisible();
-  await expect(page.getByLabel('Your TryoutFlow workspace address')).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Create organization' })).toBeVisible();
+test('signs users in before asking for workspace details', async ({ page }) => {
+  await page.goto('/start?plan=pro');
+  await expect(page).toHaveURL(/\/sign-in\?next=%2Fstart%3Fplan%3Dpro/);
+  await expect(page.getByRole('heading', { name: 'Sign in to your account' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Create an organization account/i })).toHaveAttribute(
+    'href',
+    '/sign-up',
+  );
 });
 
 test('shows invitation recovery guidance without exposing organization details', async ({

@@ -1,8 +1,8 @@
 'use client';
 import { useSearchParams } from 'next/navigation';
-export function StartErrorMessage() {
+export function StartErrorMessage({ code }: { code?: string }) {
   const params = useSearchParams();
-  const error = params?.get('error');
+  const error = code || params?.get('error');
   const message =
     error === 'slug_conflict'
       ? 'That workspace address is already in use. Please choose a different one.'

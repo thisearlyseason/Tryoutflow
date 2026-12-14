@@ -95,7 +95,9 @@ test('closes consequential dialogs and focuses stale recovery', async ({ page })
   await expect(
     page.getByRole('alert').filter({ hasText: 'Roster changed elsewhere' }),
   ).toBeFocused();
+});
 
+test('returns focus to stale recovery after finalization', async ({ page }) => {
   await page.goto('/stale');
   await page.getByRole('button', { name: 'Finalize roster' }).click();
   await page.getByLabel('I understand this roster becomes immutable').check();
@@ -104,7 +106,9 @@ test('closes consequential dialogs and focuses stale recovery', async ({ page })
   await expect(
     page.getByRole('alert').filter({ hasText: 'Roster changed elsewhere' }),
   ).toBeFocused();
+});
 
+test('returns focus to stale recovery after revision', async ({ page }) => {
   await page.goto('/stale/revision');
   await page.getByRole('button', { name: 'Create revision' }).click();
   await page

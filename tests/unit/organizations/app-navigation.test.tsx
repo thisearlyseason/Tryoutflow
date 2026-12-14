@@ -232,5 +232,11 @@ describe('role-aware application navigation', () => {
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeVisible();
     expect(screen.queryByText('01')).not.toBeInTheDocument();
     expect(screen.queryByText('06')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('heading', { name: 'Operations' }));
+    expect(more).toHaveAttribute('aria-expanded', 'true');
+    screen.getByRole('button', { name: 'Sign out' }).focus();
+    await userEvent.keyboard('{Escape}');
+    expect(more).toHaveFocus();
+    expect(more).toHaveAttribute('aria-expanded', 'false');
   });
 });

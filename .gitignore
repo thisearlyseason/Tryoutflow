@@ -5,6 +5,7 @@ node_modules/
 !.env.example
 .next/
 coverage/
+!src/app/**/coverage/
 playwright-report/
 test-results/
 output/playwright/*-results/

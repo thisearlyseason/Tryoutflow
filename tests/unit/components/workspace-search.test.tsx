@@ -55,6 +55,12 @@ describe('workspace page search', () => {
       />,
     );
     const search = screen.getByRole('textbox', { name: 'Find athletes, tryouts or pages' });
+    expect(screen.getByRole('search')).toHaveAttribute('action', '/app/club/search');
+    expect(search).toHaveAttribute('name', 'q');
+    fireEvent.change(search, { target: { value: 'e' } });
+    expect(fireEvent.submit(screen.getByRole('search'))).toBe(false);
+    fireEvent.pointerDown(document.body);
+    expect(search).toHaveValue('');
     fireEvent.change(search, { target: { value: 'eval' } });
     expect(
       screen.getByRole('link', { name: /Search athletes, tryouts and evaluators/ }),

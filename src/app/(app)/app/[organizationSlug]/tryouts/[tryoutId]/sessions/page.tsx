@@ -36,7 +36,7 @@ export default async function TryoutSessionsPage({
   )
     return (
       <section aria-labelledby="sessions-denied">
-        <h2 id="sessions-denied">Sessions unavailable</h2>
+        <h1 id="sessions-denied">Sessions unavailable</h1>
         <p role="alert">You do not have access to this tryout.</p>
       </section>
     );
@@ -68,7 +68,7 @@ export default async function TryoutSessionsPage({
     return (
       <section aria-labelledby="sessions-unavailable">
         {journeyNavigation}
-        <h2 id="sessions-unavailable">Sessions temporarily unavailable</h2>
+        <h1 id="sessions-unavailable">Sessions temporarily unavailable</h1>
         <p role="alert">Session details could not be loaded. Refresh or try again shortly.</p>
       </section>
     );
@@ -76,7 +76,7 @@ export default async function TryoutSessionsPage({
   if (!tryoutResult.data)
     return (
       <section aria-labelledby="sessions-not-found">
-        <h2 id="sessions-not-found">Tryout not found</h2>
+        <h1 id="sessions-not-found">Tryout not found</h1>
         <p>The tryout may have been removed or is outside your assigned scope.</p>
       </section>
     );
@@ -85,7 +85,7 @@ export default async function TryoutSessionsPage({
     <section aria-labelledby="sessions-heading" className="min-w-0">
       {journeyNavigation}
       <p className="eyebrow">Tryout schedule</p>
-      <h2 id="sessions-heading">{tryoutResult.data.name} sessions</h2>
+      <h1 id="sessions-heading">{tryoutResult.data.name} sessions</h1>
       <p className="mt-2 text-[var(--color-text-muted)]">
         Review the session, division, location, capacity, and group configuration used for check-in
         and evaluations.

@@ -3,7 +3,7 @@
 import { FeedbackButton } from '@/components/ui/button';
 
 import Link from 'next/link';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { ClipboardCheck, Clock3, ListOrdered, RotateCcw, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -41,6 +41,15 @@ function DemoWorkspaceContent({
   reset,
 }: Omit<ReturnType<typeof useDemo>, 'state'> & { state: DemoState }) {
   const [view, setView] = useState<View>('Overview');
+  const navigation = useRef<HTMLElement>(null);
+  function advance(next: View) {
+    setView(next);
+    const nav = navigation.current;
+    if (nav) {
+      nav.querySelectorAll('button')[views.indexOf(next)]?.focus({ preventScroll: true });
+      nav.scrollIntoView?.({ block: 'nearest' });
+    }
+  }
   const [selectedId, setSelectedId] = useState(7);
   const [search, setSearch] = useState('');
   const seconds = Math.max(0, Math.ceil((state.expiresAt - now) / 1000));
@@ -50,7 +59,9 @@ function DemoWorkspaceContent({
   const rankings = demoRankings(athletes);
   const roster = athletes.filter((a) => a.selected);
   const visible = athletes.filter((a) =>
-    `${athleteName(a.id)} ${a.id + 10}`.toLowerCase().includes(search.toLowerCase()),
+    `${athleteName(a.id)} ${a.id + 10}`
+      .toLowerCase()
+      .includes(search.trim().replace(/^#/, '').toLowerCase()),
   );
 
   return (
@@ -86,13 +97,13 @@ function DemoWorkspaceContent({
           </p>
         </div>
         <Link
-          href="/start?plan=pro"
+          href="/start"
           className="inline-flex min-h-12 items-center rounded-xl bg-[var(--color-primary)] px-5 font-bold text-white"
         >
           Create my own workspace
         </Link>
       </header>
-      <nav aria-label="Demo workspace" className="mb-6 flex flex-wrap gap-2">
+      <nav ref={navigation} aria-label="Demo workspace" className="mb-6 flex flex-wrap gap-2">
         {views.map((item) => (
           <Button
             key={item}
@@ -197,7 +208,7 @@ function DemoWorkspaceContent({
                   <p>Compare scores and add athletes to your draft roster.</p>
                 </li>
               </ol>
-              <Button onClick={() => setView('Check-in')}>Start with check-in</Button>
+              <Button onClick={() => advance('Check-in')}>Start with check-in</Button>
             </div>
           </div>
         </section>
@@ -240,14 +251,27 @@ function DemoWorkspaceContent({
                 <Button
                   variant={athlete.checkedIn ? 'secondary' : 'primary'}
                   aria-label={`${athlete.checkedIn ? 'Undo check-in for' : 'Check in'} ${athleteName(athlete.id)}`}
-                  onClick={() => change({ type: 'check-in', id: athlete.id })}
+                  onClick={() => {
+                    if (!athlete.checkedIn) setSelectedId(athlete.id);
+                    change({ type: 'check-in', id: athlete.id });
+                  }}
                 >
                   {athlete.checkedIn ? 'Undo check-in' : 'Check in'}
                 </Button>
               </li>
             ))}
           </ul>
-          {visible.length === 0 && <p className="py-6">No matching sample athletes.</p>}
+          {visible.length === 0 && (
+            <p className="py-6">
+              No matching sample athletes.{' '}
+              <Button variant="quiet" onClick={() => setSearch('')}>
+                Clear search
+              </Button>
+            </p>
+          )}
+          {selected.checkedIn && (
+            <Button onClick={() => advance('Evaluate')}>Evaluate {athleteName(selected.id)}</Button>
+          )}
         </section>
       )}
 
@@ -332,7 +356,7 @@ function DemoWorkspaceContent({
                 ? `${selected.scores.filter((s) => s !== null).length} of 3 criteria scored`
                 : `Evaluation complete · Average ${(completeScore(selected)! / 3).toFixed(2)} / 5`}
             </p>
-            <Button onClick={() => setView('Rankings')}>View updated rankings</Button>
+            <Button onClick={() => advance('Rankings')}>View updated rankings</Button>
           </div>
         </section>
       )}
@@ -377,6 +401,9 @@ function DemoWorkspaceContent({
               .map((a) => athleteName(a.id))
               .join(', ') || 'None — all evaluations complete.'}
           </p>
+          <Button className="mt-4" onClick={() => advance('Roster')}>
+            View draft roster ({roster.length})
+          </Button>
         </section>
       )}
 
@@ -409,7 +436,7 @@ function DemoWorkspaceContent({
             {roster.length === 0 && (
               <p className="py-4">Your roster is empty. Add athletes from Rankings.</p>
             )}
-            <Button onClick={() => setView('Rankings')}>Review rankings</Button>
+            <Button onClick={() => advance('Rankings')}>Review rankings</Button>
           </div>
           <div className={card}>
             <p className="text-xs font-black uppercase tracking-widest text-[var(--color-primary)]">

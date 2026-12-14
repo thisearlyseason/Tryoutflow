@@ -15,10 +15,14 @@ test('shows centralized plans and honest verified subscription status', async ({
 
 test('prevents duplicate checkout clicks, reports failure, and fits 320px', async ({ page }) => {
   const attempts: string[] = [];
+  let releaseCheckout!: () => void;
+  const checkoutPending = new Promise<void>((resolve) => {
+    releaseCheckout = resolve;
+  });
   await page.route('**/billing/checkout', async (route) => {
     const body = route.request().postDataJSON() as { clientAttemptId: string };
     attempts.push(body.clientAttemptId);
-    await new Promise((resolve) => setTimeout(resolve, 150));
+    await checkoutPending;
     await route.fulfill({
       status: 503,
       contentType: 'application/json',
@@ -29,9 +33,16 @@ test('prevents duplicate checkout clicks, reports failure, and fits 320px', asyn
   await page.goto('/');
   const chooseTeam = page.getByRole('button', { name: 'Choose Team' });
   await chooseTeam.click();
+  await expect(page.getByRole('main').getByRole('alert')).toContainText(
+    'Select Canada or United States',
+  );
+  expect(attempts).toHaveLength(0);
+  await page.getByLabel('Billing country for Team').selectOption('CA');
+  await chooseTeam.click();
   await expect(page.getByRole('button', { name: 'Opening Team checkout…' })).toBeDisabled();
   await expect(page.getByRole('button', { name: 'Choose Club' })).toBeDisabled();
   await page.getByRole('button', { name: 'Opening Team checkout…' }).click({ force: true });
+  releaseCheckout();
   await expect(page.getByText(/Checkout could not be opened/u)).toBeVisible();
   expect(attempts).toHaveLength(1);
   expect(attempts[0]).toMatch(
@@ -40,7 +51,8 @@ test('prevents duplicate checkout clicks, reports failure, and fits 320px', asyn
   await chooseTeam.click();
   await expect(page.getByText(/Checkout could not be opened/u)).toBeVisible();
   expect(attempts).toHaveLength(2);
-  expect(attempts[1]).not.toBe(attempts[0]);
+  // An ambiguous provider failure must resume the same checkout attempt.
+  expect(attempts[1]).toBe(attempts[0]);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
     true,
   );

@@ -2,7 +2,7 @@
 
 import { BookOpen, Search, UserRound } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { NavigationGroup } from '../../modules/organizations/components/app-navigation-model';
 
 /** Search the current user's available workspace pages without exposing restricted routes. */
@@ -16,6 +16,18 @@ export function AppTopbar({
   roleLabel: string;
 }) {
   const [query, setQuery] = useState('');
+  const input = useRef<HTMLInputElement>(null);
+  const term = query.trim();
+  const searching = Boolean(term);
+  useEffect(() => {
+    if (!searching) return;
+    function dismiss(event: PointerEvent) {
+      if (event.target instanceof Node && !input.current?.form?.contains(event.target))
+        setQuery('');
+    }
+    document.addEventListener('pointerdown', dismiss);
+    return () => document.removeEventListener('pointerdown', dismiss);
+  }, [searching]);
   const roles = roleLabel.split(' · ');
   const guideAudience = roles.some((role) => ['Owner', 'Administrator', 'Director'].includes(role))
     ? 'coaches'
@@ -33,15 +45,31 @@ export function AppTopbar({
     .filter((item) => item.label.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <header className="app-topbar">
-      <div
+      <form
+        role="search"
+        action={`/app/${organization.slug}/search`}
         className="workspace-search"
+        onBlur={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget) && event.relatedTarget)
+            setQuery('');
+        }}
+        onSubmit={(event) => {
+          if (term.length < 2) event.preventDefault();
+        }}
         onKeyDown={(event) => {
-          if (event.key === 'Escape') setQuery('');
+          if (event.key === 'Escape') {
+            setQuery('');
+            input.current?.focus();
+          }
         }}
       >
         <Search aria-hidden="true" size={17} />
         <input
           aria-label="Find athletes, tryouts or pages"
+          ref={input}
+          name="q"
+          maxLength={120}
+          enterKeyHint="search"
           autoComplete="off"
           placeholder="Find athletes, tryouts or pages…"
           value={query}
@@ -49,12 +77,17 @@ export function AppTopbar({
         />
         {query.trim() && (
           <nav aria-label="Workspace search results" className="workspace-search-results">
-            <Link
-              href={`/app/${organization.slug}/search?q=${encodeURIComponent(query)}`}
-              onClick={() => setQuery('')}
-            >
-              Search athletes, tryouts and evaluators →
-            </Link>
+            {term.length >= 2 ? (
+              <Link
+                prefetch={false}
+                href={`/app/${organization.slug}/search?q=${encodeURIComponent(term)}`}
+                onClick={() => setQuery('')}
+              >
+                Search athletes, tryouts and evaluators →
+              </Link>
+            ) : (
+              <p>Enter at least two characters to search records.</p>
+            )}
             {items.length ? (
               items.map((item) => (
                 <Link
@@ -73,7 +106,7 @@ export function AppTopbar({
             )}
           </nav>
         )}
-      </div>
+      </form>
       <div className="topbar-identity">
         <Link
           href={`/how-to?audience=${guideAudience}`}

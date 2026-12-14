@@ -54,7 +54,11 @@ export async function handleSignIn(
       result.error === 'email_not_confirmed'
         ? result.error
         : 'invalid_input';
-    return NextResponse.redirect(trustedRequestUrl(request, `/sign-in?error=${error}`), 303);
+    const retry = trustedRequestUrl(request, `/sign-in?error=${error}`);
+    const next = guarded.fields.get('next');
+    if (next === '/participant' || next === '/start' || next === '/start?plan=pro')
+      retry.searchParams.set('next', next);
+    return NextResponse.redirect(retry, 303);
   }
   return NextResponse.redirect(trustedRequestUrl(request, result.value.redirectTo), 303);
 }

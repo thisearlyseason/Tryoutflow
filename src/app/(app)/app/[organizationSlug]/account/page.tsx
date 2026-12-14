@@ -25,7 +25,7 @@ export default async function AccountPage({
     <section aria-labelledby="account-heading" className="grid min-w-0 gap-6">
       <header>
         <p className="eyebrow">Your account</p>
-        <h2 id="account-heading">Account details</h2>
+        <h1 id="account-heading">Account details</h1>
         <p className="mt-2 text-[var(--color-text-muted)]">
           Your identity and access for this organization.
         </p>

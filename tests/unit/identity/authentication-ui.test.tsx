@@ -1,10 +1,11 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import SignInPage from '../../../src/app/(auth)/sign-in/page';
 import SignUpPage from '../../../src/app/(auth)/sign-up/page';
 import ForgotPasswordPage from '../../../src/app/(auth)/forgot-password/page';
 import ResetPasswordPage from '../../../src/app/(auth)/reset-password/page';
+import { StartForm } from '../../../src/modules/organizations/ui/start-form';
 import StartPage from '../../../src/app/(auth)/start/page';
 import VerifyEmailPage from '../../../src/app/(auth)/verify-email/page';
 import { AuthShell } from '../../../src/components/layout/auth-shell';
@@ -75,11 +76,37 @@ describe('Performance Lab authentication shell', () => {
     signUp.unmount();
 
     render(<StartPage />);
+    expect(screen.getByRole('button', { name: 'Sign out' }).closest('form')).toHaveAttribute(
+      'action',
+      '/auth/sign-out',
+    );
     expect(screen.getByRole('heading', { name: 'Set up your organization' })).toBeVisible();
     expect(screen.getByRole('region', { name: 'TryoutFlow product summary' })).toBeVisible();
     expect(screen.getByRole('button', { name: 'Create organization' })).toHaveClass(
       'button-primary',
     );
+  });
+
+  it('keeps family sign-in separate from organization creation', async () => {
+    render(await SignInPage({ searchParams: Promise.resolve({ next: '/participant' }) }));
+    expect(
+      screen.getByRole('link', { name: /Create an athlete or family account/ }),
+    ).toHaveAttribute('href', '/sign-up?purpose=participant');
+    expect(screen.queryByText(/create an organization/i)).not.toBeInTheDocument();
+  });
+
+  it('suggests an address and preserves edits after a conflicting address', async () => {
+    render(<StartForm action={async () => 'slug_conflict'} />);
+    const name = screen.getByLabelText('Organization name');
+    const address = screen.getByLabelText('Your TryoutFlow workspace address');
+    fireEvent.change(name, { target: { value: 'Étoile U15' } });
+    expect(address).toHaveValue('etoile-u15');
+    fireEvent.change(address, { target: { value: 'my-club' } });
+    fireEvent.change(name, { target: { value: 'Club U15' } });
+    fireEvent.submit(name.closest('form')!);
+    expect(await screen.findByRole('alert')).toHaveTextContent('already in use');
+    expect(address).toHaveValue('my-club');
+    expect(name).toHaveValue('Club U15');
   });
 
   it('keeps recovery and verification states inside the shared sports shell', async () => {

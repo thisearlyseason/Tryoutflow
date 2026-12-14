@@ -55,39 +55,24 @@ export default async function LivePage({
   return (
     <section
       aria-labelledby="live-heading"
-      className="sport-day-workspace rounded-[var(--radius-surface)] bg-[var(--color-canvas)] p-4 text-[var(--color-text)] shadow-[var(--shadow-raised)] sm:p-6"
+      className="sport-day-workspace talent-stack rounded-[var(--radius-surface)] bg-[var(--color-canvas)] p-4 text-[var(--color-text)] shadow-[var(--shadow-raised)] sm:p-6"
     >
       {journeyNavigation}
-      <p className="eyebrow">Operational snapshot</p>
-      <h2 id="live-heading">Live dashboard</h2>
-      <Link
-        prefetch={false}
-        className="button-primary"
-        href={`/app/${organizationSlug}/tryouts/${tryoutId}/coverage`}
-      >
-        Open athlete × evaluator coverage
-      </Link>
+      <header className="event-desk">
+        <div className="grid justify-items-start gap-3">
+          <p className="eyebrow">Operational snapshot</p>
+          <h1 id="live-heading">Live dashboard</h1>
+          <Link
+            prefetch={false}
+            className="button-primary"
+            href={`/app/${organizationSlug}/tryouts/${tryoutId}/coverage`}
+          >
+            Open athlete × evaluator coverage
+          </Link>
+        </div>
+      </header>
       <LiveRefresh asOf={liveSnapshotTime()} />
-      <Link
-        prefetch={false}
-        className="button-secondary"
-        href={`/app/${organizationSlug}/tryouts/${tryoutId}/rankings?completion=incomplete`}
-      >
-        Review partially evaluated athletes
-      </Link>
-      <p className="mt-2 text-[var(--color-text-muted)]">
-        Current assignment coverage is a live operational view and can change when staffing changes.
-        Recorded sync exceptions are historical non-synced receipts (including conflicts and
-        forbidden outcomes), not a count of currently unresolved work.
-      </p>
-      <Link
-        prefetch={false}
-        className="button-secondary"
-        href={`/app/${organizationSlug}/tryouts/${tryoutId}/rankings?completion=unscored`}
-      >
-        Review athletes with no completed evaluations
-      </Link>
-      <dl className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {cards.map(([label, value]) => (
           <div
             className="rounded-[var(--radius-surface)] border border-[var(--color-border-strong)] bg-[var(--color-surface)] p-5 shadow-[var(--shadow-surface)]"
@@ -100,6 +85,30 @@ export default async function LivePage({
           </div>
         ))}
       </dl>
+      <div className="grid gap-3">
+        <h2>Review evaluations</h2>
+        <div className="flex flex-wrap gap-3">
+          <Link
+            prefetch={false}
+            className="button-secondary"
+            href={`/app/${organizationSlug}/tryouts/${tryoutId}/rankings?completion=incomplete`}
+          >
+            Review partially evaluated athletes
+          </Link>
+          <Link
+            prefetch={false}
+            className="button-secondary"
+            href={`/app/${organizationSlug}/tryouts/${tryoutId}/rankings?completion=unscored`}
+          >
+            Review athletes with no completed evaluations
+          </Link>
+        </div>
+        <p className="mt-2 text-[var(--color-text-muted)]">
+          Current assignment coverage is a live operational view and can change when staffing
+          changes. Recorded sync exceptions are historical non-synced receipts (including conflicts
+          and forbidden outcomes), not a count of currently unresolved work.
+        </p>
+      </div>
     </section>
   );
 }
