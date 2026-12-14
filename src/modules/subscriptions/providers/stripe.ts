@@ -281,12 +281,18 @@ export async function loadStripeCheckoutSnapshot(sessionId: string) {
   if (session.payment_status !== 'paid') return null;
   const price = session.line_items?.data[0]?.price;
   const product = price ? productForProvider('stripe', price.id) : null;
-  if (product !== 'single_tryout_pro' || session.line_items?.data.length !== 1)
+  if (
+    product !== 'single_tryout_pro' ||
+    session.line_items?.data.length !== 1 ||
+    session.line_items.has_more
+  )
     throw new Error('unknown_product');
   const payment = session.payment_intent;
   if (!payment || typeof payment === 'string' || payment.status !== 'succeeded')
     throw new Error('unverified_payment');
   const charge = payment.latest_charge;
+  // Retry incomplete expansions instead of granting access before refund and dispute checks.
+  if (!charge || typeof charge === 'string') throw new Error('unverified_payment');
   return {
     snapshot: billingSnapshotSchema.parse({
       provider: 'stripe',
@@ -296,8 +302,7 @@ export async function loadStripeCheckoutSnapshot(sessionId: string) {
         typeof session.customer === 'string' ? session.customer : session.customer?.id,
       purchaser_id: session.metadata.purchaser_id,
       product_key: product,
-      status:
-        charge && typeof charge !== 'string' ? await chargeAccessState(stripe, charge) : 'active',
+      status: await chargeAccessState(stripe, charge),
       current_period_start: iso(payment.created),
       current_period_end: null,
       observed_at: new Date().toISOString(),
