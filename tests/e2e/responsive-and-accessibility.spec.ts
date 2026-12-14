@@ -133,6 +133,8 @@ test('marketing and authentication remain keyboard-first, 44px, overflow-free, a
   const icon = await page.request.get('/icon.svg');
   expect(icon.status()).toBe(200);
   expect(icon.headers()['content-type']).toContain('image/svg+xml');
+  // Keep the full-resolution brand PNG out of the browser tab icon.
+  expect((await icon.body()).byteLength).toBeLessThanOrEqual(40 * 1024);
   await page.goto('/');
   await page.keyboard.press(
     testInfo.project.name.includes('webkit') || testInfo.project.name === 'Mobile Safari'
