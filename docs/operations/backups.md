@@ -98,3 +98,17 @@ No application redeploy is needed for this separate backup runner.
 
 - [Supabase database backup coverage](https://supabase.com/docs/guides/platform/backups)
 - [Supabase backup and restore guidance](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore)
+
+## Repeatable synthetic recovery drill
+
+Run as an unprivileged user with PostgreSQL 18 server and client binaries from the same installation, Python 3.9+, age and age-keygen on PATH.
+
+```sh
+python3 -B -m unittest discover -s scripts/backups -p 'test_*.py' -v
+```
+
+The recovery test creates two disposable clusters under private temporary directories with TCP listening disabled. It clears inherited connection settings. It uses no production configuration, credentials, GitHub destination or external database. After snapshot capture and encryption, it removes the synthetic source, verifies the encrypted archive and restores roles and data into a fresh cluster.
+
+The scoped PostgreSQL dump contains a CREATE entry for the existing public schema. The fixture keeps the empty schema supplied by initdb and omits only that creation entry from the restore list. It preserves the grants, ACL entries and contents. Dropping and recreating the schema in this exercise lost the default USAGE grant and blocked authorized reads. Never apply a blanket schema deletion or suppress restore errors to work around conflicts.
+
+The test compares migration version, table counts, owners, grants, row security flags and policies. It checks a foreign key, primary key, index and visibility for two member roles and one anonymous role. This exercises a small synthetic fixture. Production recovery requires a separately authorized, certificate-verified capture and recovery on an isolated Supabase-compatible target with managed schemas and roles reviewed individually.

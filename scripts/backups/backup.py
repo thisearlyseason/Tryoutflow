@@ -69,9 +69,13 @@ def capture_database(c, directory):
     env = os.environ | {
         "PGHOST": c["host"], "PGPORT": str(c["port"]), "PGUSER": c["user"],
         "PGDATABASE": c["database"], "PGPASSWORD": c["password"],
-        "PGSSLMODE": "verify-full", "PGSSLROOTCERT": "system", "PGCONNECT_TIMEOUT": "15",
+        "PGCONNECT_TIMEOUT": "15",
         "PGOPTIONS": "-c default_transaction_read_only=on -c statement_timeout=300000",
     }
+    # The drill uses an owner-only Unix socket. load_config only accepts the
+    # fixed production pooler hostname, which always requires verified TLS.
+    if not c["host"].startswith("/"):
+        env.update(PGSSLMODE="verify-full", PGSSLROOTCERT="system")
     binaries = Path(c["pg_bin"])
     if not (binaries / "pg_dump").is_file():
         raise BackupError("Configured PostgreSQL client is unavailable")
@@ -133,6 +137,8 @@ def capture_database(c, directory):
                 except (BrokenPipeError, subprocess.TimeoutExpired):
                     session.kill()
                     session.wait()
+            session.stdin.close()
+            session.stdout.close()
 
 
 def main():
