@@ -29,7 +29,11 @@ test.describe('indexable public marketing experience', () => {
           request.method() === 'GET'
         )
           return;
-        if (url.pathname.startsWith('/api/') || url.hostname.includes('supabase')) {
+        if (
+          url.pathname.startsWith('/api/') ||
+          url.hostname.includes('supabase') ||
+          (path === '/demo' && url.pathname === '/start')
+        ) {
           authenticatedRequests.push(request.url());
         }
       });

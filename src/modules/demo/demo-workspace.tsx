@@ -98,6 +98,7 @@ function DemoWorkspaceContent({
         </div>
         <Link
           href="/start"
+          prefetch={false}
           className="inline-flex min-h-12 items-center rounded-xl bg-[var(--color-primary)] px-5 font-bold text-white"
         >
           Create my own workspace
