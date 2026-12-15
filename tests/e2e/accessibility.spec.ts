@@ -60,6 +60,8 @@ test('registration and sign-in expose critical-screen semantics without critical
   await auditHeading(page, `Register for ${scenario.tryoutName}`);
   await expect(page.getByLabel('Guardian email')).toHaveAttribute('autocomplete', 'email');
 
+  // Let the registration header finish preloading Home before replacing the document.
+  await page.waitForLoadState('networkidle');
   await page.goto('/sign-in');
   await auditHeading(page, 'Sign in to your account');
   await expect(page.getByLabel('Email')).toHaveAttribute('autocomplete', 'email');
