@@ -9,7 +9,15 @@ test('workspace search submits with Enter and mobile More preserves sign-out', a
   await signInAs(page, scenario.users.owner, scenario.organizationSlug);
   const search = page.getByRole('textbox', { name: 'Find athletes, tryouts or pages' });
   await search.fill(scenario.tryoutName);
+  await expect(search).toHaveValue(scenario.tryoutName);
+  const searchPath = `/app/${scenario.organizationSlug}/search`;
+  await expect(
+    page.getByRole('link', { name: /Search athletes, tryouts and evaluators/ }),
+  ).toHaveAttribute('href', `${searchPath}?q=${encodeURIComponent(scenario.tryoutName)}`);
   await search.press('Enter');
+  await expect(page).toHaveURL(
+    (url) => url.pathname === searchPath && url.searchParams.get('q') === scenario.tryoutName,
+  );
   await expect(page.getByRole('heading', { name: 'Search your organization' })).toBeVisible();
   await expect(page.getByRole('link', { name: scenario.tryoutName, exact: true })).toHaveAttribute(
     'href',
