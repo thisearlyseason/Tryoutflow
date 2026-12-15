@@ -79,14 +79,33 @@ test('isolated owner completes the branded tryout journey and removes the logo c
     });
   }
   const settingsPath = `/app/${scenario.organizationSlug}/organization/settings`;
-  const [registrationOpens, registrationCloses, sessionStarts, sessionEnds] = scenario.database
-    .scalar(
-      `with anchor as(select date_trunc('minute',clock_timestamp()) as now_at),bounds as(select now_at-interval '30 days' as registration_opens,now_at+interval '180 days' as registration_closes,now_at+interval '181 days' as session_starts,now_at+interval '181 days 2 hours' as session_ends from anchor) select to_char(registration_opens at time zone 'America/Edmonton','YYYY-MM-DD"T"HH24:MI')||'|'||to_char(registration_closes at time zone 'America/Edmonton','YYYY-MM-DD"T"HH24:MI')||'|'||to_char(session_starts at time zone 'America/Edmonton','YYYY-MM-DD"T"HH24:MI')||'|'||to_char(session_ends at time zone 'America/Edmonton','YYYY-MM-DD"T"HH24:MI') from bounds`,
-    )
-    .split('|');
-  expect([registrationOpens, registrationCloses, sessionStarts, sessionEnds]).not.toContain(
-    undefined,
+  // The CI database image can ship older Alberta time rules. Derive the
+  // form values from absolute instants, then verify the exact persisted epochs.
+  const anchor = Number(
+    scenario.database.scalar(
+      "select extract(epoch from date_trunc('minute',clock_timestamp()))::bigint",
+    ),
   );
+  expect(Number.isSafeInteger(anchor) && anchor > 0).toBe(true);
+  const day = 86400;
+  const opens = anchor - 30 * day;
+  const closes = anchor + 180 * day;
+  const starts = anchor + 181 * day;
+  const ends = starts + 7200;
+  const localClock = new Intl.DateTimeFormat('sv-SE', {
+    timeZone: 'America/Edmonton',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hourCycle: 'h23',
+  });
+  const localInput = (epoch: number) => localClock.format(epoch * 1000).replace(' ', 'T');
+  const registrationOpens = localInput(opens);
+  const registrationCloses = localInput(closes);
+  const sessionStarts = localInput(starts);
+  const sessionEnds = localInput(ends);
 
   await page.goto(settingsPath);
   await page.getByLabel('Choose logo').setInputFiles(logoFixture);
@@ -141,8 +160,8 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   await page.getByLabel('Sport').fill('Hockey');
   await page.getByLabel('New cycle name').fill(cycleName);
   await page.getByLabel('Timezone').fill('America/Edmonton');
-  await page.getByLabel('Registration opens').fill(registrationOpens!);
-  await page.getByLabel('Registration closes').fill(registrationCloses!);
+  await page.getByLabel('Registration opens').fill(registrationOpens);
+  await page.getByLabel('Registration closes').fill(registrationCloses);
   expectCancellableServerAction(ownerMonitor, page, 'cycle-backed draft creation redirect');
   await page.getByRole('button', { name: 'Create draft' }).click();
   await expect(page).toHaveURL(/\/tryouts\/[0-9a-f-]+\/setup\/basics$/u);
@@ -154,19 +173,19 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   await expect(page.getByLabel('Tryout name')).toHaveValue(tryoutName);
   await expect(page.getByLabel('Sport')).toHaveValue('Hockey');
   await expect(page.getByLabel('Timezone')).toHaveValue('America/Edmonton');
-  await expect(page.getByLabel('Registration opens')).toHaveValue(registrationOpens!);
-  await expect(page.getByLabel('Registration closes')).toHaveValue(registrationCloses!);
+  await expect(page.getByLabel('Registration opens')).toHaveValue(registrationOpens);
+  await expect(page.getByLabel('Registration closes')).toHaveValue(registrationCloses);
   await expectLoadedLogo(initialSidebarLogo);
   await page.reload();
   await expect(page.getByLabel('Tryout name')).toHaveValue(tryoutName);
-  await expect(page.getByLabel('Registration closes')).toHaveValue(registrationCloses!);
+  await expect(page.getByLabel('Registration closes')).toHaveValue(registrationCloses);
   expectCancellableServerAction(ownerMonitor, page, 'guided basics persistence redirect');
   await page.getByRole('button', { name: 'Save and continue' }).click();
   expect(
     scenario.database.scalar(
-      `select (registration_starts_at<clock_timestamp())::text||'|'||(registration_ends_at>clock_timestamp()+interval '150 days')::text||'|'||to_char(registration_starts_at at time zone timezone,'YYYY-MM-DD"T"HH24:MI')||'|'||to_char(registration_ends_at at time zone timezone,'YYYY-MM-DD"T"HH24:MI') from public.tryouts where organization_id='${scenario.ids.organization}' and id='${authoredTryoutId}'`,
+      `select (registration_starts_at<clock_timestamp())::text||'|'||(registration_ends_at>clock_timestamp()+interval '150 days')::text||'|'||timezone||'|'||extract(epoch from registration_starts_at)::bigint||'|'||extract(epoch from registration_ends_at)::bigint from public.tryouts where organization_id='${scenario.ids.organization}' and id='${authoredTryoutId}'`,
     ),
-  ).toBe(`true|true|${registrationOpens}|${registrationCloses}`);
+  ).toBe(`true|true|America/Edmonton|${opens}|${closes}`);
 
   await expect(page.getByLabel('Division name')).toHaveAttribute('placeholder', 'U15');
   await page.getByLabel('Division name').fill('U15');
@@ -180,8 +199,8 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   await expect(page.getByLabel('Position (optional)')).toHaveValue('');
   await page.getByLabel('Division').selectOption({ label: 'U15' });
   await page.getByLabel('Session name').fill('Skills Session 1');
-  await page.getByLabel('Starts').fill(sessionStarts!);
-  await page.getByLabel('Ends').fill(sessionEnds!);
+  await page.getByLabel('Starts').fill(sessionStarts);
+  await page.getByLabel('Ends').fill(sessionEnds);
   expectCancellableServerAction(ownerMonitor, page, 'guided session persistence redirect');
   await page.getByRole('button', { name: 'Save and continue' }).click();
 
@@ -214,9 +233,9 @@ test('isolated owner completes the branded tryout journey and removes the logo c
   expect(authoredSessionId).toMatch(/^[0-9a-f-]{36}$/u);
   expect(
     scenario.database.scalar(
-      `select to_char(starts_at at time zone 'America/Edmonton','YYYY-MM-DD"T"HH24:MI')||'|'||to_char(ends_at at time zone 'America/Edmonton','YYYY-MM-DD"T"HH24:MI') from public.tryout_sessions where organization_id='${scenario.ids.organization}' and id='${authoredSessionId}'`,
+      `select extract(epoch from starts_at)::bigint||'|'||extract(epoch from ends_at)::bigint from public.tryout_sessions where organization_id='${scenario.ids.organization}' and id='${authoredSessionId}'`,
     ),
-  ).toBe(`${sessionStarts}|${sessionEnds}`);
+  ).toBe(`${starts}|${ends}`);
 
   await page.goto(`/app/${scenario.organizationSlug}/tryouts/${authoredTryoutId}/staff`);
   await expect(
