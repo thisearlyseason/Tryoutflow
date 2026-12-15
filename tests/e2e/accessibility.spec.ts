@@ -6,6 +6,7 @@ import { expect, test } from './helpers/fixtures';
 import {
   expectCancellableServerAction,
   monitorBrowserErrors,
+  verifyFirefoxIcon,
   type BrowserErrorMonitor,
 } from './helpers/network';
 
@@ -194,14 +195,18 @@ test('messages and billing expose live statuses and critical accessibility seman
 });
 
 test('integration review exposes explicit field approval without critical axe violations', async ({
+  browserName,
   page,
+  request,
   scenario,
 }, testInfo) => {
   testInfo.annotations.push({
     type: 'scope',
     description: `role=owner; organization=${scenario.organizationSlug}; screen=integration-review; provider=The Squad demo/mock`,
   });
-  const monitor = await signInAs(page, scenario.users.owner, scenario.organizationSlug);
+  const monitor = monitorBrowserErrors(page);
+  if (browserName === 'firefox') await verifyFirefoxIcon(monitor, request, 1);
+  await signInAs(page, scenario.users.owner, scenario.organizationSlug, monitor);
   await page.goto(`/app/${scenario.organizationSlug}/organization/integrations`);
   expectCancellableServerAction(monitor, page, 'Task 31 demo provider connection redirect');
   await openIntegrationReview(
