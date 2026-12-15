@@ -8,7 +8,8 @@ test('workspace search submits with Enter and mobile More preserves sign-out', a
   await page.setViewportSize({ width: 1366, height: 900 });
   await signInAs(page, scenario.users.owner, scenario.organizationSlug);
   const search = page.getByRole('textbox', { name: 'Find athletes, tryouts or pages' });
-  await search.fill(scenario.tryoutName);
+  await search.click();
+  await search.pressSequentially(scenario.tryoutName);
   await expect(search).toHaveValue(scenario.tryoutName);
   const searchPath = `/app/${scenario.organizationSlug}/search`;
   await expect(

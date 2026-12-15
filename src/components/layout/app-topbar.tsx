@@ -17,6 +17,10 @@ export function AppTopbar({
 }) {
   const [query, setQuery] = useState('');
   const input = useRef<HTMLInputElement>(null);
+  // A fast user or browser can populate the server-rendered field before hydration.
+  useEffect(() => {
+    if (input.current?.value) setQuery(input.current.value);
+  }, []);
   const term = query.trim();
   const searching = Boolean(term);
   useEffect(() => {
@@ -54,7 +58,7 @@ export function AppTopbar({
             setQuery('');
         }}
         onSubmit={(event) => {
-          if (term.length < 2) event.preventDefault();
+          if ((input.current?.value.trim().length ?? 0) < 2) event.preventDefault();
         }}
         onKeyDown={(event) => {
           if (event.key === 'Escape') {

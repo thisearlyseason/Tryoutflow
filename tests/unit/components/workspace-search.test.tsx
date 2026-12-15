@@ -40,6 +40,18 @@ describe('workspace page search', () => {
       '/how-to?audience=scouting',
     );
   });
+  it('submits the current field even when the browser filled it before the change event', () => {
+    render(
+      <AppTopbar organization={{ name: 'Club', slug: 'club' }} roleLabel="Owner" groups={[]} />,
+    );
+    const search = screen.getByRole<HTMLInputElement>('textbox', {
+      name: 'Find athletes, tryouts or pages',
+    });
+    search.value = 'Fall tryout';
+    expect(fireEvent.submit(screen.getByRole('search'))).toBe(true);
+    search.value = ' x ';
+    expect(fireEvent.submit(screen.getByRole('search'))).toBe(false);
+  });
   it('searches only supplied role navigation and clears results on Escape', () => {
     render(
       <AppTopbar
