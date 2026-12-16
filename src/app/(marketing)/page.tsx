@@ -20,6 +20,7 @@ import {
 import { marketingMetadata } from '../../modules/marketing/content/metadata';
 import {
   LandingReveal,
+  ProductTour,
   ScoringPreview,
   WorkflowExplorer,
 } from '../../modules/marketing/ui/landing-interactions';
@@ -67,84 +68,37 @@ const guides = [
 export default function HomePage() {
   return (
     <LandingReveal>
-      <section className="landing-hero" aria-labelledby="landing-title">
-        <div className="landing-hero-copy">
-          <p className="landing-kicker">
-            <span className="landing-status-dot" /> Built for the people behind the team
-          </p>
+      <section className="campaign" aria-labelledby="landing-title">
+        <Image
+          className="campaign-art"
+          src="/images/sprint-start.webp"
+          alt="Sprinter driving out of the starting blocks on an outdoor track"
+          fill
+          unoptimized
+          preload
+        />
+        <div className="campaign-copy">
+          <p className="campaign-label">Tryout management software</p>
           <h1 id="landing-title">
             Great athletes <br />
             <span>start here.</span>
           </h1>
-          <p className="landing-lead">
-            See the potential. <br />
-            <strong>Bring out the team.</strong>
+          <p className="campaign-intro">
+            Run check-in, score every athlete and build your roster in one place. From the first
+            sign-up to the final cut.
           </p>
-          <p className="landing-hero-description">
-            From the first registration to the final roster, give your athletes, staff and families
-            a tryout experience that moves everyone forward.
-          </p>
-          <div className="landing-actions">
-            <Link className="landing-button landing-button-blue" href="/demo">
+          <div className="campaign-actions">
+            <Link className="landing-button" href="/demo">
               Try the demo <ArrowRight size={19} aria-hidden="true" />
             </Link>
-            <a className="landing-button landing-button-outline" href="#workflow">
-              Explore the workflow <ArrowDown size={17} aria-hidden="true" />
-            </a>
+            <ProductTour />
           </div>
-          <p className="landing-hero-note">
-            <Check size={15} aria-hidden="true" /> Your sport. Your criteria. Your decisions.
-          </p>
         </div>
-        <div className="landing-hero-visual">
-          <div className="landing-photo">
-            <Image
-              src="/images/tryout-training-hero.webp"
-              alt="Illustrative soccer training scene with an athlete dribbling between cones"
-              fill
-              sizes="(min-width: 900px) 52vw, 100vw"
-              preload
-            />
-            <div className="landing-photo-shade" />
-            <span className="landing-photo-label">
-              <span /> THE NEXT CHAPTER STARTS HERE
-            </span>
-            <div className="landing-photo-caption">
-              More than a number. <br />
-              <em>A world of potential.</em>
-            </div>
-          </div>
-          <div className="landing-floating-card landing-card-top">
-            <span className="landing-small-icon">
-              <ClipboardCheck size={21} aria-hidden="true" />
-            </span>
-            <div>
-              <strong>Ready for tryout day</strong>
-              <span>Plan · Prepare · Play</span>
-            </div>
-            <Check size={18} aria-hidden="true" />
-          </div>
-          <div className="landing-floating-card landing-card-bottom">
-            <div>
-              <span className="landing-kicker">Every observation matters</span>
-              <strong>See the whole athlete.</strong>
-            </div>
-            <div className="landing-mini-bars" aria-hidden="true">
-              {[42, 65, 55, 83, 72, 94, 85].map((height, index) => (
-                <i key={index} style={{ height: `${height}%` }} />
-              ))}
-            </div>
-            <span className="landing-visual-note">Illustrative performance profile</span>
-          </div>
-          <span className="landing-orbit" aria-hidden="true" />
-        </div>
+        <a className="campaign-scroll" href="#workflow">
+          <ArrowDown size={16} aria-hidden="true" /> Explore the workflow
+        </a>
       </section>
-
       <div className="landing-foundations" aria-label="Everything connected">
-        <p>
-          A better flow. <br />
-          <strong>At every step.</strong>
-        </p>
         <div>
           {[
             { icon: Users, label: 'Registration' },
@@ -169,10 +123,7 @@ export default function HomePage() {
           <div className="landing-section-heading" data-reveal>
             <div>
               <p className="landing-kicker">Made for the moments that matter</p>
-              <h2 id="landing-features-title">
-                Less to juggle. <br />
-                More room to focus.
-              </h2>
+              <h2 id="landing-features-title">Every rep counts.</h2>
             </div>
             <Link href="/features" className="landing-text-link">
               Explore all features <ArrowRight size={18} aria-hidden="true" />
@@ -311,10 +262,7 @@ export default function HomePage() {
         <div className="landing-section-heading">
           <div>
             <p className="landing-kicker">Big ambitions. Any size.</p>
-            <h2 id="built-for-heading">
-              Your program. <br />
-              Your way forward.
-            </h2>
+            <h2 id="built-for-heading">Built for your program.</h2>
           </div>
           <p>
             One team or an entire association. <br />
@@ -343,10 +291,7 @@ export default function HomePage() {
               <BookOpen size={32} aria-hidden="true" />
             </span>
             <p className="landing-kicker">Meet your playbook</p>
-            <h2 id="landing-guides-title">
-              Nobody starts <br />
-              on their own.
-            </h2>
+            <h2 id="landing-guides-title">Know your role.</h2>
             <p>
               Step-by-step instructions. Real screenshots. A guide for every person who makes tryout
               day happen.
@@ -376,10 +321,7 @@ export default function HomePage() {
       >
         <div>
           <p className="landing-kicker">A few things to know</p>
-          <h2 id="landing-faq-title">
-            Before you <br />
-            get started.
-          </h2>
+          <h2 id="landing-faq-title">Common questions.</h2>
           <Link href="/pricing" className="landing-text-link">
             View plans and pricing <ArrowRight size={17} aria-hidden="true" />
           </Link>

@@ -985,7 +985,7 @@ button[aria-busy='true']::before {
   .auth-proof {
     background:
       linear-gradient(180deg, rgba(5, 18, 35, 0.5), rgba(5, 18, 35, 0.84) 42%, #07182b 96%),
-      url('/images/tryout-training-hero.webp') center / cover,
+      url('/images/team-training.jpg') center / cover,
       #07182b;
   }
   .auth-proof .auth-kicker {

@@ -159,3 +159,26 @@ test.describe('indexable public marketing experience', () => {
     ).toBe(true);
   });
 });
+
+test('product tour respects reduced motion and returns keyboard focus', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Product tour' });
+  await trigger.click();
+  const tour = page.getByRole('dialog', { name: 'TryoutFlow product tour' });
+  await expect(tour.getByRole('button', { name: 'Play tour' })).toBeVisible();
+  await expect(tour.getByRole('button', { name: 'Prepare' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await page.keyboard.press('ArrowRight');
+  await expect(tour.getByRole('button', { name: 'Check in' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
+  await tour.getByRole('button', { name: 'Decide' }).click();
+  await tour.getByRole('button', { name: 'Replay tour' }).click();
+  await tour.getByRole('button', { name: 'Pause tour' }).click();
+  await page.keyboard.press('Escape');
+  await expect(trigger).toBeFocused();
+});

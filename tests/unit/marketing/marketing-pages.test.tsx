@@ -98,7 +98,7 @@ describe('public marketing routes', () => {
     expect(document.body).not.toHaveTextContent(/Ava Smith|guardian@example/i);
     expect(
       screen.getByRole('img', {
-        name: 'Illustrative soccer training scene with an athlete dribbling between cones',
+        name: 'Sprinter driving out of the starting blocks on an outdoor track',
       }),
     ).toHaveAttribute('src');
   });

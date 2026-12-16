@@ -4,7 +4,16 @@ import { FeedbackButton } from '@/components/ui/button';
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowDown, ArrowRight, Check, ChevronRight } from 'lucide-react';
+import {
+  ArrowDown,
+  ArrowRight,
+  Check,
+  ChevronRight,
+  Play,
+  Pause,
+  X,
+  RotateCcw,
+} from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { KeyboardEvent, ReactNode } from 'react';
 import screenshots from '../../how-to/screenshots.json';
@@ -261,5 +270,112 @@ export function ScoringPreview() {
         <span style={{ width: `${score * 20}%` }} />
       </div>
     </div>
+  );
+}
+
+export function ProductTour() {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [index, setIndex] = useState<number | null>(null);
+  const [playing, setPlaying] = useState(false);
+  const stage = stages[index ?? 0] ?? stages[0];
+  const finished = index === stages.length - 1;
+  useEffect(() => {
+    if (index !== null && !dialog.current?.open) dialog.current?.showModal();
+  }, [index]);
+  useEffect(() => {
+    if (!playing || index === null || finished) return;
+    const timer = window.setTimeout(() => setIndex(index + 1), 6000);
+    return () => window.clearTimeout(timer);
+  }, [index, playing, finished]);
+  function select(next: number) {
+    setPlaying(false);
+    setIndex(Math.max(0, Math.min(stages.length - 1, next)));
+  }
+  return (
+    <>
+      <button
+        type="button"
+        className="campaign-tour"
+        aria-haspopup="dialog"
+        onClick={() => {
+          setIndex(0);
+          setPlaying(!window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+        }}
+      >
+        <Play size={15} fill="currentColor" aria-hidden="true" /> Product tour
+      </button>
+      <dialog
+        ref={dialog}
+        className="tour"
+        aria-label="TryoutFlow product tour"
+        onClose={() => {
+          setPlaying(false);
+          setIndex(null);
+        }}
+        onKeyDown={(e) => {
+          if (index !== null && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
+            e.preventDefault();
+            select(index + (e.key === 'ArrowLeft' ? -1 : 1));
+          }
+        }}
+      >
+        {index !== null && (
+          <>
+            <div className="tour-bar">
+              <strong>TryoutFlow / Product tour</strong>
+              <button type="button" aria-label="Close tour" onClick={() => dialog.current?.close()}>
+                <X />
+              </button>
+            </div>
+            <a
+              className="tour-frame"
+              key={stage.id}
+              href={`/how-to/${stage.image}.webp`}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open full ${stage.label} screenshot in a new tab`}
+              onClick={() => setPlaying(false)}
+            >
+              <Image
+                src={`/how-to/${stage.image}.webp`}
+                alt={stage.alt}
+                fill
+                sizes="(max-width: 900px) 94vw, 850px"
+                loading="eager"
+              />
+            </a>
+            <div aria-live="polite">
+              <h2>{stage.title}</h2>
+              <p>{stage.description}</p>
+            </div>
+            <div className="tour-controls">
+              <button
+                type="button"
+                aria-label={finished ? 'Replay tour' : playing ? 'Pause tour' : 'Play tour'}
+                onClick={() => {
+                  if (finished) {
+                    setIndex(0);
+                    setPlaying(true);
+                  } else setPlaying(!playing);
+                }}
+              >
+                {finished ? <RotateCcw /> : playing ? <Pause /> : <Play />}
+              </button>
+              {stages.map((item, i) => (
+                <button
+                  type="button"
+                  key={item.id}
+                  aria-label={item.label}
+                  aria-pressed={index === i}
+                  onClick={() => select(i)}
+                >
+                  0{i + 1} <span>{item.label}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )}
+      </dialog>
+    </>
   );
 }
