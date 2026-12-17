@@ -537,6 +537,7 @@ select is(
     'record_outbox_job_delivery_uncertain_v2',
     'reissue_registration_confirmation_token',
     'reserve_native_plan_replacement',
+    'run_operations_monitor',
     'submit_public_registration_with_notification_v2',
     'upsert_organization_logo_service',
     'validate_integration_outbox_execution'

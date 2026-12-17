@@ -10,6 +10,7 @@ insert into public.organizations(id,name,slug) values ('94100000-0000-4000-8000-
 insert into public.analytics_outbox_events(organization_id,event_name,workflow,correlation_id,created_at)
   select '94100000-0000-4000-8000-000000000169','workflow.completed','checkin','sample_'||n,current_date-n
   from unnest(array[366,365,31,30,1,0]) n;
+set local timezone='America/Edmonton';
 select is((public.run_operations_monitor()->>'expired')::integer,0,'default is non-destructive');
 select is((select count(*) from private.analytics_daily),4::bigint,'only completed days inside the year');
 update private.analytics_policy set expiry_enabled=true,legal_hold=true;

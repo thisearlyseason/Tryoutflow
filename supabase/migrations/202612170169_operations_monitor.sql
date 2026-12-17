@@ -16,6 +16,8 @@ create table private.analytics_daily (
   events bigint not null check (events > 0),
   primary key (day, workflow, event_name)
 );
+alter table private.analytics_policy enable row level security;
+alter table private.analytics_daily enable row level security;
 revoke all on private.analytics_policy, private.analytics_daily from public,anon,authenticated,service_role;
 create index analytics_retention_created on public.analytics_outbox_events(created_at,id);
 
@@ -24,7 +26,7 @@ create index analytics_retention_created on public.analytics_outbox_events(creat
 create or replace function public.prevent_analytics_outbox_mutation()
 returns trigger language plpgsql set search_path='' as $$
 begin
-  if tg_op='DELETE' and old.created_at < date_trunc('day',now(),'UTC') - interval '30 days' then
+  if tg_op='DELETE' and old.created_at < date_trunc('day',now(),'UTC') - interval '720 hours' then
     if exists (select from private.analytics_policy where singleton and expiry_enabled
         and not legal_hold and deleting_xid=pg_current_xact_id()
         and rolled_through >= (old.created_at at time zone 'UTC')::date) then
@@ -36,11 +38,11 @@ end;
 $$;
 
 create function public.run_operations_monitor() returns jsonb
-language plpgsql security definer set search_path='' set timezone='UTC' as $$
+language plpgsql security definer set search_path='' as $$
 declare
   policy private.analytics_policy%rowtype;
-  today date := current_date;
-  cutoff timestamptz := (today-30)::timestamptz;
+  today date := (now() at time zone 'UTC')::date;
+  cutoff timestamptz := (today-30)::timestamp at time zone 'UTC';
   expired integer := 0;
   issues jsonb;
 begin
@@ -49,10 +51,10 @@ begin
   -- to pick up inserts committed around midnight. Never sum previous totals.
   if policy.rolled_through is null or policy.rolled_through < today-1 then
     insert into private.analytics_daily(day,workflow,event_name,events)
-      select created_at::date,workflow,event_name,count(*)
+      select (created_at at time zone 'UTC')::date,workflow,event_name,count(*)
       from public.analytics_outbox_events
-      where created_at >= greatest(today-365,coalesce(policy.rolled_through,today-365))::timestamptz
-        and created_at < today::timestamptz
+      where created_at >= greatest(today-365,coalesce(policy.rolled_through,today-365))::timestamp at time zone 'UTC'
+        and created_at < today::timestamp at time zone 'UTC'
       group by 1,2,3
       on conflict(day,workflow,event_name) do update set events=excluded.events;
     update private.analytics_policy set rolled_through=today-1 where singleton;
