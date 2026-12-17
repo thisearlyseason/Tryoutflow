@@ -3,7 +3,7 @@ import type { Locator, Page } from '@playwright/test';
 
 import { signInAs } from './helpers/auth';
 import { expect, test } from './helpers/fixtures';
-import { monitorBrowserErrors } from './helpers/network';
+import { monitorBrowserErrors, verifyFirefoxIcon } from './helpers/network';
 
 async function expectNoOverflow(page: Page) {
   await expect
@@ -41,7 +41,9 @@ async function expectAxeClean(page: Page) {
 }
 
 test('scenario 13 — evaluator at 375px keeps save/navigation reachable, 44px controls, focus, axe, and reduced motion', async ({
+  browserName,
   page,
+  request,
   scenario,
 }, testInfo) => {
   testInfo.annotations.push({
@@ -50,7 +52,9 @@ test('scenario 13 — evaluator at 375px keeps save/navigation reachable, 44px c
   });
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 375, height: 812 });
-  const monitor = await signInAs(page, scenario.users.evaluatorThree, scenario.organizationSlug);
+  const monitor = monitorBrowserErrors(page);
+  if (browserName === 'firefox') await verifyFirefoxIcon(monitor, request, 1);
+  await signInAs(page, scenario.users.evaluatorThree, scenario.organizationSlug, monitor);
   await page.goto(
     `/app/${scenario.organizationSlug}/evaluate/session/${scenario.ids.session}/athletes/${scenario.ids.registrationD}`,
   );
