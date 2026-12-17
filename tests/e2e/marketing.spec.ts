@@ -123,7 +123,11 @@ test.describe('indexable public marketing experience', () => {
     await page.goto('/privacy');
     await expect(page.getByRole('main')).toContainText('access, correction, or deletion');
     await page.goto('/terms');
-    await expect(page.getByRole('status')).toContainText(/legal review and approval required/i);
+    await expect(page.getByRole('main')).toContainText(/effective December 17, 2026/i);
+    await expect(page.getByRole('main')).toContainText(/cancellation takes effect/i);
+    await expect(page.getByRole('main')).not.toContainText(
+      /prelaunch draft|legal review and approval required/i,
+    );
   });
 
   test('interactive targets stay at least 44px and motion respects user preference', async ({

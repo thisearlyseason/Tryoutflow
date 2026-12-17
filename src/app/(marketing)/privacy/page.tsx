@@ -12,7 +12,7 @@ export const metadata: Metadata = marketingMetadata({
 export default function PrivacyPage() {
   return (
     <article className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
-      <p className="eyebrow">Updated September 28, 2026</p>
+      <p className="eyebrow">Updated December 17, 2026</p>
       <h1 className="mt-4 text-4xl font-black">Privacy at TryoutFlow</h1>
       <p className="mt-6 text-lg leading-8">
         TryoutFlow is operated by GameDay Technologies. For privacy, access, correction, or deletion
@@ -92,6 +92,20 @@ export default function PrivacyPage() {
             identifiers to recover interrupted purchases. Access controls, database row-level
             policies, encrypted connections, and authenticated provider callbacks help protect
             information. Shared-device users should sign out after use.
+          </p>
+        </section>
+        <section>
+          <h2>Workflow analytics</h2>
+          <p>
+            To measure reliability, we record the organization, workflow, event type, time and a
+            reference used to identify duplicate events. Daily totals group events by date, workflow
+            and event type without organization or individual identifiers. We keep workflow
+            analytics inside our database. Operational alerts contain issue categories and timing
+            without participant details.
+          </p>
+          <p>
+            Our schedule expires raw events after 30 complete UTC days and daily totals after 365
+            complete UTC days. A legal hold pauses expiry. Backups follow their own schedule.
           </p>
         </section>
         <section>

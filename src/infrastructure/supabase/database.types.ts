@@ -7338,6 +7338,7 @@ export type Database = {
         Args: { p_registration_id: string };
         Returns: string;
       };
+      run_operations_monitor: { Args: never; Returns: Json };
       save_athlete_contact: {
         Args: {
           p_athlete_id: string;

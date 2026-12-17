@@ -1,30 +1,28 @@
 import type { Metadata } from 'next';
 
 import { marketingMetadata } from '../../../modules/marketing/content/metadata';
-import { LegalDraftStatus } from '../../../modules/marketing/ui/legal-draft-status';
 
 export const metadata: Metadata = marketingMetadata({
   path: '/terms',
-  title: 'Terms Draft | TryoutFlow',
+  title: 'Terms of Service | TryoutFlow',
   description:
-    'Review the prelaunch TryoutFlow terms draft and its unresolved legal approval items.',
+    'Read the terms for TryoutFlow accounts, tryout registration, subscriptions, athlete data and support.',
 });
 
 export default function TermsPage() {
   return (
     <article className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
       <p className="text-sm font-black uppercase tracking-[0.18em] text-[var(--color-primary)]">
-        Terms review copy · August 30, 2026
+        Terms of service · Effective December 17, 2026
       </p>
       <h1 className="mt-4 text-[clamp(2.75rem,7vw,5.5rem)] font-black leading-[0.94] tracking-[-0.055em]">
         Terms for using TryoutFlow
       </h1>
       <p className="mt-6 max-w-3xl text-lg leading-8 text-[var(--color-text-muted)]">
-        TryoutFlow is operated by GameDay Technologies. This draft describes the intended service
-        relationship among TryoutFlow, subscribing sports organizations, authorized staff, and
-        public registrants.
+        GameDay Technologies operates TryoutFlow. These terms describe what we provide, what
+        organizations and families are responsible for, and how to cancel or get help. If you act
+        for an organization, you must have authority to agree for it.
       </p>
-      <LegalDraftStatus />
 
       <div className="mt-12 grid gap-x-12 gap-y-10 md:grid-cols-2 [&_h2]:text-2xl [&_h2]:font-black [&_p]:mt-3 [&_p]:leading-7 [&_p]:text-[var(--color-text-muted)] [&_ul]:mt-3 [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5 [&_ul]:text-[var(--color-text-muted)]">
         <section>
@@ -40,20 +38,20 @@ export default function TermsPage() {
         <section>
           <h2>Guardians and public registration</h2>
           <p>
-            A guardian or authorized adult submitting a registration must provide accurate
-            information and have authority to submit it for the athlete. Registration does not
-            guarantee evaluation, placement, selection, or participation. The organization—not
-            TryoutFlow—sets eligibility, tryout rules, consent requirements, and roster outcomes.
+            Only a parent, guardian or other authorized adult may register a minor. Provide accurate
+            details, review the event rules and share only information needed for the tryout. If
+            details change, contact the organizer. Registration does not guarantee an evaluation, a
+            place on a team or permission to participate.
           </p>
         </section>
         <section>
           <h2>The service</h2>
           <p>
-            TryoutFlow is intended to support tryout setup, registration, check-in, evaluator
-            assignments, scoring, rankings, roster work, communications, reporting, billing, and
-            confirmed exports. Features may change through a documented update process. Any
-            production availability commitment, maintenance notice, support response target, or
-            service credit requires an approved commercial agreement.
+            We provide tools for registration, check-in, scoring, rankings, roster planning,
+            reporting and communication. Access depends on your role, organization and plan. Use the
+            service only for authorized sports activities. We may change features or interrupt
+            access for maintenance. We will communicate material changes that affect paid access. A
+            specific uptime or support commitment applies only if we agree to it in writing.
           </p>
         </section>
         <section>
@@ -80,76 +78,116 @@ export default function TermsPage() {
         <section>
           <h2>Subscription and payment</h2>
           <p>
-            Web plan amounts are displayed in US dollars unless stated otherwise. Native stores
-            display localized prices and currencies before purchase. Final billing cycle, tax
-            treatment, trial rules, renewal, price-change notice, cancellation timing, refunds,
-            payment failure, and restoration terms must be approved before accepting production
-            subscriptions. A checkout return does not itself activate access; verified provider
-            state is authoritative.
+            The optional seven-day Pro trial requires no card and ends without a charge. To continue
+            paid features, choose a paid plan. Single Tryout Pro is a one-time purchase for the
+            selected tryout. Monthly and annual subscriptions renew at the end of each billing
+            period until cancelled. Review the amount, currency, taxes and billing interval shown at
+            checkout before confirming. Web prices are in USD unless stated otherwise. We will
+            notify you before a price increase takes effect and obtain consent when required.
+          </p>
+          <p>
+            For a web subscription, use the billing portal to cancel before renewal. Cancellation
+            takes effect when the paid period ends. If you cannot open the portal, contact us
+            promptly. For purchases through an app store, use that store to manage renewals,
+            cancellation, refunds and restoration. Deleting an account or uninstalling an app does
+            not by itself cancel a subscription.
+          </p>
+          <p>
+            We review web refund requests individually. Email the purchase date, plan and
+            organization name without card details. This process does not limit any refund or
+            cancellation right provided by law. A failed or reversed payment may limit paid
+            features. Access depends on verified payment status. Contact support if a confirmed
+            purchase is missing.
           </p>
         </section>
         <section>
           <h2>Organization data and permitted use</h2>
           <p>
-            The organization retains its rights in information it submits. It would grant TryoutFlow
-            only the limited rights needed to host, secure, process, support, and transmit that
-            information to provide the service and meet legal obligations. Export formats,
-            account-closure access, deletion timing, anonymized analytics, and feedback rights
-            remain subject to the approved agreement and privacy notice.
+            You retain your rights to the information you submit. You authorize us and our service
+            providers to process it only to operate, secure and support TryoutFlow, follow
+            authorized instructions and meet legal obligations. We retain our rights to the
+            software. You may use it within your plan and permissions. You do not need to give us
+            feedback or transfer ownership of your records.
           </p>
         </section>
         <section>
           <h2>Privacy and minor-athlete information</h2>
           <p>
-            Use of the service is subject to the approved privacy notice and data-processing terms.
-            Organizations must minimize collection, configure optional fields responsibly, restrict
-            staff access, respond to guardian and athlete rights, and obtain any notice or consent
-            required for minor-athlete information.
+            Read our{' '}
+            <a className="underline" href="/privacy">
+              Privacy Notice
+            </a>{' '}
+            before submitting information. Organizations must obtain required permissions, explain
+            why they collect athlete information and restrict staff access. Direct questions about
+            evaluations and selection to the organizer. Contact us for help with access, correction
+            or deletion. Do not include sensitive athlete details in an initial email.
+          </p>
+          <p>
+            Use{' '}
+            <a className="underline" href="/delete-account">
+              account deletion
+            </a>{' '}
+            or contact support to start a request. We complete verified account-deletion requests
+            within seven days and confirm by email. Organization-controlled records, legally
+            required evidence and backup copies follow the separate provisions in our Privacy
+            Notice.
           </p>
         </section>
         <section>
           <h2>Communications and exports</h2>
           <p>
-            Roster decisions, message delivery, and external export status are separate. The
-            organization must preview recipients and content, confirm bulk sends, and verify
-            exported records. Provider submission does not guarantee delivery. The team-management
-            integration remains a labeled demo/mock unless a documented authenticated production
-            provider is separately approved.
+            Check recipients, message content and export permissions before confirming. Submission
+            does not guarantee delivery. A roster decision, a message and an export are separate
+            actions. Use only approved destinations and protect downloaded copies. Demo integrations
+            do not transfer records to a live provider.
           </p>
         </section>
         <section>
           <h2>Suspension and termination</h2>
           <p>
-            Access may need to be limited for security, unlawful use, non-payment, or material
-            breach, with notice and cure rights where appropriate. The final agreement must define
-            suspension authority, owner notice, data export, retention, deletion, audit
-            preservation, subscription termination, and the provisions that survive.
+            We may restrict access to address security risks, unlawful use, nonpayment or a material
+            breach. We will explain the reason and allow a reasonable opportunity to correct it when
+            safe and legally permitted. You can ask us to review a restriction. You may stop using
+            TryoutFlow at any time. Cancel subscriptions separately and export authorized records
+            before access ends. Contact us if you need assistance with an export.
+          </p>
+          <p>
+            Ending a subscription does not erase organization records. Obligations covering accrued
+            charges, protection of confidential information, data rights and disputes about past use
+            continue as applicable.
           </p>
         </section>
         <section>
           <h2>Disclaimers and liability</h2>
           <p>
-            The final warranty disclaimer, liability cap, excluded damages, indemnities, insurance
-            expectations, statutory-right exceptions, and allocation for athlete injury,
-            eligibility, discrimination, or roster disputes are unresolved. No placeholder
-            limitation is operative until reviewed for the organization’s and TryoutFlow’s
-            jurisdictions.
+            The organizer is responsible for supervision, safety and decisions at the event.
+            TryoutFlow does not provide medical advice or clear athletes to play. We cannot
+            guarantee uninterrupted service, message delivery or any particular selection outcome.
+            Each party remains responsible for its actions under applicable law. Nothing in these
+            terms excludes mandatory warranties, limits non-waivable rights or imposes a contractual
+            liability cap or indemnity.
           </p>
         </section>
         <section>
           <h2>Law, disputes, and contact</h2>
           <p>
-            Governing law, venue, dispute escalation, notice addresses, assignment, force majeure,
-            severability, waiver, and entire-agreement terms remain unresolved.{' '}
-            <strong className="text-[var(--color-text)]">
-              Support: GameDay Technologies, gamedaysportstech@gmail.com.
-            </strong>{' '}
-            Contact our monitored support email at{' '}
-            {/* Public support is distinct from a legal-notice address. */}
+            These terms and any applicable signed service agreement govern your use. If they
+            conflict, the signed agreement controls to the extent permitted by law. If a provision
+            is unenforceable, the remaining provisions continue to apply. We will give notice of
+            material changes before they take effect and request agreement where required.
+          </p>
+          <p>
+            Contact us to discuss a concern. You may also use any regulator, tribunal or court with
+            jurisdiction under applicable law. No exclusive venue or mandatory arbitration is
+            required. These terms do not waive consumer protections.
+          </p>
+          <p>
+            Support: GameDay Technologies,{' '}
             <a className="underline" href="mailto:gamedaysportstech@gmail.com">
               gamedaysportstech@gmail.com
             </a>
-            . A legal-notice address and the remaining agreement terms still require approval.
+            . Send contractual notices to this address unless a signed agreement or applicable law
+            requires another method.
           </p>
         </section>
       </div>

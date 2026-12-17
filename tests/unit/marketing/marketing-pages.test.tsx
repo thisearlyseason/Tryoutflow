@@ -188,22 +188,26 @@ describe('public marketing routes', () => {
   });
 });
 
-describe('prelaunch legal drafts', () => {
-  it.each([['terms', TermsPage]] as const)(
-    'marks %s as a draft requiring legal approval',
-    (_name, Page) => {
-      render(<Page />);
+describe('published service terms and privacy notice', () => {
+  it('shows the effective date and replaces the draft warning', () => {
+    render(<TermsPage />);
+    expect(document.body).toHaveTextContent(/effective December 17, 2026/i);
+    expect(document.body).not.toHaveTextContent(
+      /prelaunch draft|pending approval|legal review and approval required/i,
+    );
+    expect(screen.getByRole('link', { name: 'Privacy Notice' })).toHaveAttribute(
+      'href',
+      '/privacy',
+    );
+  });
 
-      expect(screen.getByRole('status')).toHaveTextContent(/prelaunch draft/i);
-      expect(screen.getByRole('status')).toHaveTextContent(/legal review and approval required/i);
-      expect(document.body).toHaveTextContent(/not legal advice/i);
-      expect(document.body).not.toHaveTextContent(/lorem ipsum/i);
-    },
-  );
-
-  it('states the unresolved privacy decisions reviewers must close', () => {
+  it('states the retention schedule, holds and privacy contact', () => {
     render(<PrivacyPage />);
-
+    expect(document.body).toHaveTextContent(
+      /30 complete UTC days and daily totals after 365 complete UTC days/i,
+    );
+    expect(document.body).toHaveTextContent(/legal hold pauses expiry/i);
+    expect(document.body).not.toHaveTextContent(/pending activation/i);
     expect(screen.getByRole('heading', { name: /minor athletes/i })).toBeVisible();
     expect(screen.getByRole('heading', { name: /retention and deletion/i })).toBeVisible();
     expect(screen.getByRole('heading', { name: /who receives information/i })).toBeVisible();
@@ -216,8 +220,13 @@ describe('prelaunch legal drafts', () => {
     );
   });
 
-  it('states concrete operating terms and unresolved support contacts', () => {
+  it('explains subscriptions, notices and consumer protections', () => {
     render(<TermsPage />);
+    expect(document.body).toHaveTextContent(/trial requires no card/i);
+    expect(document.body).toHaveTextContent(/cancellation takes effect when the paid period ends/i);
+    expect(document.body).toHaveTextContent(/review web refund requests individually/i);
+    expect(document.body).toHaveTextContent(/no exclusive venue/i);
+    expect(document.body).not.toHaveTextContent(/remain unresolved|must be approved before/i);
 
     expect(
       screen.getByRole('heading', { name: /organizations and authorized users/i }),
