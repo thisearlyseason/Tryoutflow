@@ -13,7 +13,7 @@ export function PageHero({
   title: string;
 }) {
   return (
-    <section className="relative overflow-hidden border-b border-[var(--color-border)]">
+    <section className="marketing-hero relative overflow-hidden border-b border-[var(--color-border)]">
       <div
         aria-hidden="true"
         className="absolute inset-y-0 right-0 hidden w-1/3 border-l border-[var(--color-border)] bg-[linear-gradient(90deg,transparent_49%,var(--color-border)_50%,transparent_51%)] bg-[length:4rem_100%] opacity-35 md:block"

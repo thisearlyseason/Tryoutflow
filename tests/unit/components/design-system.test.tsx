@@ -92,12 +92,12 @@ describe('TryoutFlow design system', () => {
     ).toContain('text-[var(--color-performance-text)]');
   });
 
-  it('gives keyboard focus an electric-blue ring', () => {
+  it('gives keyboard focus an burnt-orange ring', () => {
     render(<Input aria-label="Tryout name" />);
     const input = screen.getByRole('textbox', { name: 'Tryout name' });
 
     expect(getComputedStyle(document.documentElement).getPropertyValue('--color-focus')).toBe(
-      '#0057ff',
+      '#a53509',
     );
     expect(input).toHaveClass('focus:ring-[var(--color-focus)]');
   });

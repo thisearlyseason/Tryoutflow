@@ -1539,3 +1539,22 @@
     min-height: 3.9em;
   }
 }
+
+.talent-tabs a {
+  border-radius: var(--radius-pill);
+  transition:
+    background var(--duration-enter),
+    color var(--duration-enter);
+}
+.talent-tabs a:is([aria-current='page'], [aria-current='true']) {
+  background: var(--desk-ink);
+  color: white;
+}
+.talent-tabs a:hover {
+  background: var(--desk-accent);
+  color: var(--desk-ink);
+}
+.talent-report > .talent-toolbar:first-child {
+  border-bottom: 2px solid var(--desk-accent);
+  padding-bottom: 1rem;
+}

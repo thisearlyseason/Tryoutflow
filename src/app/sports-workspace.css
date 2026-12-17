@@ -13,33 +13,33 @@
   background: var(--color-surface);
 }
 .app-frame {
-  --color-canvas: #f3f4ef;
-  --color-border: #e0e3da;
-  --color-primary: #294df2;
-  --color-focus: #294df2;
+  --color-canvas: #faf9f6;
+  --color-border: #dedbd6;
+  --color-primary: #a53509;
+  --color-focus: #a53509;
   --radius-surface: 18px;
   --radius-control: 10px;
   --shadow-surface: 0 2px 4px rgb(14 27 43 / 3%), 0 12px 30px -18px rgb(14 27 43 / 18%);
   background: var(--color-canvas);
 }
 .app-frame.theme-game-day {
-  --color-canvas: #0d1725;
-  --color-surface: #142236;
-  --color-surface-muted: #1c3047;
-  --color-border: #34445a;
-  --color-primary: #a8c1ff;
-  --color-focus: #bafa49;
+  --color-canvas: #101010;
+  --color-surface: #1b1b1b;
+  --color-surface-muted: #292929;
+  --color-border: #44413e;
+  --color-primary: #ffa076;
+  --color-focus: #ff773e;
 }
 .app-frame .app-sidebar {
-  background: #111e2c;
-  border-right: 1px solid #34414a;
+  background: #101010;
+  border-right: 1px solid #44413e;
 }
 .app-frame .app-sidebar-brand {
   padding-block: 0.35rem 1rem;
 }
 .app-frame .app-organization {
-  background: #1c2b38;
-  border: 1px solid #394750;
+  background: #1b1b1b;
+  border: 1px solid #44413e;
   border-radius: 12px;
   margin-top: 0.5rem;
   padding: 0.85rem;
@@ -48,7 +48,7 @@
   gap: 1.3rem;
 }
 .app-frame .app-nav-group h2 {
-  color: #aab8c5;
+  color: #d3cfca;
   font-size: 0.62rem;
   font-weight: 750;
   letter-spacing: 0.14em;
@@ -63,14 +63,14 @@
 }
 .app-frame .app-nav-link-active {
   background: var(--desk-accent);
-  color: #142030;
+  color: #101010;
   box-shadow: none;
 }
 .app-frame .app-nav-link-active:hover {
-  background: #d7ff91;
+  background: #ffa076;
 }
 .app-frame .app-nav-link-active .app-nav-icon {
-  color: #142030;
+  color: #101010;
 }
 .app-frame .app-topbar {
   background: var(--color-canvas);
@@ -121,7 +121,7 @@
   position: absolute;
   inset: auto 1.15rem 0.7rem;
   height: 3px;
-  background: #294df2;
+  background: #a53509;
   border-radius: 3px;
   opacity: 0.85;
 }
@@ -150,7 +150,7 @@
   letter-spacing: 0.07em;
 }
 .app-frame .dashboard-actions {
-  border-top: 4px solid #294df2;
+  border-top: 4px solid #a53509;
 }
 .app-frame .dashboard-actions a {
   min-height: 58px;
@@ -163,13 +163,13 @@
   transform: translateX(2px);
 }
 .app-frame .dashboard-team-note {
-  background: #d4eeac;
-  color: #152b24;
+  background: #ffa076;
+  color: #241911;
   border: 0;
   border-radius: 16px;
 }
 .app-frame .app-main .dashboard-team-note h2 {
-  color: #152b24;
+  color: #241911;
   font-size: 2rem;
   font-weight: 850;
   letter-spacing: -0.055em;
@@ -178,7 +178,7 @@
 .app-frame .dashboard-team-note .eyebrow,
 .app-frame .dashboard-team-note p,
 .app-frame .dashboard-team-note a {
-  color: #244e37;
+  color: #41200e;
 }
 .arena-hero {
   position: relative;
@@ -203,7 +203,7 @@
   font-size: 0.64rem;
   font-weight: 800;
   letter-spacing: 0.14em;
-  color: #d5e1e9;
+  color: #d3cfca;
 }
 .arena-overline > span {
   width: 7px;
@@ -227,23 +227,23 @@
   max-width: 25rem;
   font-size: 0.9rem;
   line-height: 1.6;
-  color: #cad6e1;
+  color: #d3cfca;
   margin-bottom: 1.3rem;
 }
 .arena-hero .button-primary {
   background: var(--desk-accent);
-  color: #142030;
+  color: #101010;
   border-color: var(--desk-accent);
 }
 .arena-hero .button-primary:hover {
-  background: #d7ff91;
+  background: #ffa076;
 }
 .arena-hero-art {
   position: relative;
   min-height: 340px;
   margin: 12px 12px 12px 0;
   border-radius: 12px;
-  background: #233fdb;
+  background: #a53509;
   overflow: hidden;
 }
 .arena-hero-photo {
@@ -259,7 +259,7 @@
   padding: 0.5rem 0.65rem;
   border-radius: 6px;
   background: var(--desk-accent);
-  color: #142030;
+  color: #101010;
   font-size: 0.55rem;
   font-weight: 850;
   letter-spacing: 0.1em;
@@ -275,9 +275,9 @@
     backdrop-filter: blur(14px);
   }
   .app-frame .dashboard-workspace .metric-card:first-child {
-    background: #294df2;
+    background: #a53509;
     color: #fff;
-    border-color: #294df2;
+    border-color: #a53509;
   }
   .app-frame
     .dashboard-workspace
@@ -286,7 +286,7 @@
     color: #fff;
   }
   .app-frame .dashboard-workspace .metric-card:first-child .metric-icon {
-    background: #203bbd;
+    background: #101010;
     color: #fff;
   }
   .app-frame .dashboard-workspace .metric-card:first-child::after {
@@ -301,13 +301,13 @@
     position: relative;
     height: 100%;
     padding: 1.5rem;
-    border-top: 5px solid #294df2;
+    border-top: 5px solid #a53509;
     transition:
       transform 180ms ease,
       box-shadow 180ms ease;
   }
   .app-frame .tryout-card[data-status='draft'] {
-    border-top-color: #82919f;
+    border-top-color: #89837e;
   }
   .app-frame .tryout-card[data-status='finalized'] {
     border-top-color: #4c8751;
@@ -352,7 +352,7 @@
     gap: 1.35rem;
     background: var(--desk-ink);
     color: #fff;
-    border-color: #142539;
+    border-color: #1b1b1b;
     border-right: 7px solid var(--desk-accent);
     overflow: hidden;
   }
@@ -369,19 +369,19 @@
     letter-spacing: 0.15em;
   }
   .app-frame .talent-identity .talent-meta {
-    color: #cad6e1;
+    color: #d3cfca;
   }
   .app-frame .talent-identity .talent-tag {
-    color: #e4edfa;
-    background: #2c4259;
+    color: #f9f8f6;
+    background: #292929;
     border: 1px solid #51647a;
   }
   .app-frame .talent-identity .athlete-avatar {
     width: 84px;
     height: 84px;
     color: var(--desk-accent);
-    background: #263c50;
-    box-shadow: 0 0 0 5px #1e3448;
+    background: #292929;
+    box-shadow: 0 0 0 5px #292929;
     border: 1px solid #587086;
     font-size: 1.8rem;
     border-radius: 18px;
@@ -414,11 +414,11 @@
     background: var(--color-surface-muted);
   }
   .app-frame .talent-tabs a[aria-current='page'] {
-    background: #294df2;
+    background: #a53509;
     color: #fff;
   }
   .app-frame .talent-tabs [aria-current='page'] .talent-tab-count {
-    background: #203bbd;
+    background: #101010;
     color: #fff;
   }
   .app-frame .talent-stats {
@@ -503,11 +503,11 @@
   margin-block: 0.55rem;
 }
 .sport-day-workspace .game-day-athlete-identity > p {
-  color: #c6d4e2;
+  color: #d3cfca;
 }
 .sport-day-workspace .game-day-athlete-identity > div > p {
   background: var(--desk-accent);
-  color: #142030;
+  color: #101010;
   font-size: clamp(2rem, 4vw, 3.5rem);
   font-weight: 850;
   font-style: italic;
@@ -521,11 +521,11 @@
   gap: 0.65rem 1rem;
   justify-content: space-between;
   align-items: center;
-  border-top: 1px solid #435569;
+  border-top: 1px solid #5a5652;
   margin-top: 1.25rem;
   padding-top: 1rem;
   font-size: 0.7rem;
-  color: #dce6ed;
+  color: #d3cfca;
 }
 .evaluation-progress-row > span:first-child {
   display: inline-flex;
@@ -540,11 +540,11 @@
   height: 5px;
   border-radius: 5px;
   overflow: hidden;
-  background: #3d4f63;
+  background: #44413e;
   color: var(--desk-accent);
 }
 .evaluation-progress-row progress::-webkit-progress-bar {
-  background: #3d4f63;
+  background: #44413e;
 }
 .evaluation-progress-row progress::-webkit-progress-value {
   background: var(--desk-accent);
@@ -640,7 +640,7 @@
     transform 130ms;
 }
 .sport-day-workspace [role='radiogroup'] label:has(input:checked) {
-  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-primary) 55%, #101d32);
+  box-shadow: 0 3px 0 color-mix(in srgb, var(--color-primary) 55%, #101010);
   transform: translateY(-2px);
 }
 .sport-day-workspace [role='radiogroup'] label:hover:not(:has(input:disabled)) {
@@ -696,18 +696,18 @@
 
 /* Player-card profile, with a self-contained dark palette in both workspace themes. */
 .athlete-profile-panel {
-  --color-surface: #142539;
-  --color-surface-muted: #20374c;
-  --color-border: #395166;
+  --color-surface: #1b1b1b;
+  --color-surface-muted: #292929;
+  --color-border: #44413e;
   --color-primary: var(--desk-accent);
-  --color-text: #f5f8fc;
-  --color-text-muted: #bdcddb;
+  --color-text: #f9f8f6;
+  --color-text-muted: #d3cfca;
   --color-selection: var(--desk-accent);
-  --color-selection-foreground: #142030;
+  --color-selection-foreground: #101010;
   color-scheme: dark;
   color: var(--color-text);
   background: var(--color-surface);
-  border: 1px solid #344d62;
+  border: 1px solid #44413e;
   border-radius: 18px;
   box-shadow: 0 8px 24px rgb(10 27 47 / 8%);
   overflow: hidden;
@@ -721,7 +721,7 @@
   min-height: 56px;
   padding: 1rem 1.2rem;
   cursor: pointer;
-  border-bottom: 1px solid #395166;
+  border-bottom: 1px solid #44413e;
 }
 .profile-disclosure::-webkit-details-marker {
   display: none;
@@ -741,7 +741,7 @@
   align-items: center;
   gap: 0.5rem;
   font-size: 0.7rem;
-  color: #bdcddb;
+  color: #d3cfca;
 }
 .athlete-profile-panel details[open] .profile-disclosure-meta svg {
   transform: rotate(180deg);
@@ -766,14 +766,14 @@
   font-weight: 750;
   text-transform: uppercase;
   letter-spacing: 0.13em;
-  color: #bdcddb;
+  color: #d3cfca;
 }
 .profile-switch {
   display: flex;
   gap: 4px;
   padding: 4px;
-  background: #0c1c2c;
-  border: 1px solid #395166;
+  background: #101010;
+  border: 1px solid #44413e;
   border-radius: 11px;
   margin-bottom: 1.2rem;
 }
@@ -786,12 +786,12 @@
   border-radius: 7px;
   font-size: 0.7rem;
   font-weight: 700;
-  color: #dce6ef;
+  color: #d3cfca;
   cursor: pointer;
 }
 .profile-switch-button[aria-pressed='true'] {
   background: var(--desk-accent);
-  color: #142030;
+  color: #101010;
 }
 .profile-switch-button:focus-visible,
 .profile-refresh:focus-visible,
@@ -821,16 +821,16 @@
 }
 .profile-total > span {
   font-size: 0.72rem;
-  color: #bdcddb;
+  color: #d3cfca;
 }
 .profile-state {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  border: 1px solid #5c7544;
+  border: 1px solid #935331;
   border-radius: 99px;
-  background: #293e31;
-  color: #d2f99a;
+  background: #362317;
+  color: #ffa076;
   padding: 0.35rem 0.5rem;
   font-size: 0.6rem;
   font-weight: 700;
@@ -840,7 +840,7 @@
   margin-top: 0.55rem;
   font-size: 0.68rem;
   line-height: 1.5;
-  color: #bdcddb;
+  color: #d3cfca;
 }
 .profile-plot {
   margin-block: 0.15rem 0.3rem;
@@ -894,7 +894,7 @@
 .profile-notes {
   padding: 1rem;
   margin-top: 1.1rem;
-  background: #20374c;
+  background: #292929;
   border-radius: 10px;
 }
 .profile-notes h3 {
@@ -902,7 +902,7 @@
   font-size: 0.72rem;
 }
 .profile-notes p {
-  color: #e0e9ef;
+  color: #d3cfca;
   font-size: 0.8rem;
 }
 .profile-refresh {
@@ -984,7 +984,7 @@
   overflow: hidden;
   border-radius: var(--radius-surface);
   background: var(--desk-ink);
-  color: #eef3f9;
+  color: #f9f8f6;
 }
 .event-desk > div:first-child {
   flex: 1;
@@ -1121,7 +1121,7 @@
   background: var(--desk-on-ink);
 }
 .arrival-search input::placeholder {
-  color: #54677a;
+  color: #5a5652;
 }
 .registration-reference {
   font-size: 0.875rem;
@@ -1176,4 +1176,135 @@
   .dashboard-workspace .dashboard-columns {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+/* Workspace structure mirrors the public masthead, without motion on the scoring floor. */
+.app-frame .app-main :is(.page-header, .event-desk, .arena-hero, .talent-toolbar) h1 {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  line-height: 1.08;
+  font-size: clamp(2rem, 3.7vw, 3.6rem);
+  overflow-wrap: anywhere;
+}
+.app-frame .event-desk {
+  background: linear-gradient(110deg, #0b0b0b 40%, #26221e);
+  border-radius: 16px;
+}
+.app-frame .event-desk .eyebrow,
+.app-frame .arena-hero .eyebrow {
+  color: var(--desk-accent);
+}
+.app-frame .app-sidebar-brand .brand-symbol {
+  width: 64px;
+  height: 64px;
+}
+.app-frame .app-sidebar-brand .brand-lockup:after {
+  content: 'TryoutFlow';
+  font-weight: 850;
+  font-size: 1.15rem;
+  letter-spacing: -0.06em;
+  font-style: italic;
+  color: white;
+}
+.app-frame .button-primary {
+  box-shadow: none;
+  border-color: transparent;
+}
+.app-frame .app-nav-link-active {
+  font-weight: 800;
+}
+.app-frame .page-header .eyebrow:before {
+  content: '';
+  display: inline-block;
+  background: var(--desk-accent);
+  width: 1.3rem;
+  height: 3px;
+  margin-right: 0.6rem;
+  vertical-align: middle;
+}
+.app-frame .summary-counts dl > div {
+  border-color: var(--desk-accent);
+  padding-inline-start: 1rem;
+}
+.app-frame .summary-counts dd {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  letter-spacing: 0.015em;
+}
+.app-frame .app-sidebar :focus-visible,
+.app-frame .event-desk :focus-visible,
+.app-frame .mobile-nav-bar :focus-visible {
+  outline: 3px solid white;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .app-frame .app-nav-link:hover {
+    transform: translateX(2px);
+  }
+  .app-frame .desk-list a:hover {
+    border-color: var(--desk-accent);
+  }
+}
+.summary-counts {
+  container-type: inline-size;
+}
+.summary-counts dt,
+.summary-counts dd {
+  overflow-wrap: anywhere;
+}
+@container (width < 13rem) {
+  .summary-counts dl {
+    grid-template-columns: 1fr;
+  }
+  .app-frame .summary-counts dl > div {
+    padding-inline-start: 0.5rem;
+  }
+}
+@media (max-width: 600px) {
+  .app-frame .mobile-nav-bar {
+    grid-auto-columns: minmax(0, 1fr);
+    column-gap: 2px;
+  }
+  .app-frame .mobile-nav-bar .app-nav-link {
+    flex-direction: column;
+    min-width: 0;
+    gap: 3px;
+    padding: 4px 1px;
+    font-size: clamp(0.6875rem, 2.9vw, 0.8rem);
+    line-height: 1.15;
+    overflow-wrap: anywhere;
+    text-align: center;
+  }
+  .app-frame .mobile-nav-bar .app-nav-link span {
+    max-width: 100%;
+    white-space: normal;
+  }
+  .app-frame .event-desk > div:first-child {
+    padding: clamp(16px, 5vw, 24px);
+  }
+  .app-frame .app-main .event-desk h1 {
+    font-size: clamp(1.6rem, 9vw, 2.5rem);
+  }
+}
+@media (min-width: 900px) {
+  .app-frame .event-desk {
+    background:
+      repeating-linear-gradient(112deg, transparent 0 2.6rem, #ffffff0a 2.65rem 2.71rem),
+      linear-gradient(105deg, #101010 55%, #2b211b);
+  }
+  .app-frame .desk-art {
+    mask-image: linear-gradient(95deg, transparent, black 38%);
+  }
+}
+.app-frame .metric-value {
+  font: 400 clamp(2rem, 4vw, 3rem)/1.1 var(--font-headline);
+  letter-spacing: 0;
+}
+.app-frame .mobile-more > button[aria-expanded='true'] {
+  background: var(--desk-accent);
+  color: var(--desk-ink);
+}
+.app-frame .mobile-nav-bar .app-nav-link:focus-visible {
+  outline-offset: -3px;
 }

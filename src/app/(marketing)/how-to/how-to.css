@@ -1,15 +1,15 @@
 .howto {
-  --guide-ink: #12243a;
-  --guide-blue: #234be8;
-  --guide-muted: #526174;
-  --guide-line: #dce3ec;
-  background: #f5f7fb;
+  --guide-ink: #101010;
+  --guide-accent: #a53509;
+  --guide-muted: #5a5652;
+  --guide-line: #dedbd6;
+  background: #faf9f6;
   color: var(--guide-ink);
 }
 .howto-hero {
-  background: #102238;
+  background: #101010;
   color: white;
-  border-bottom: 5px solid #d9f46b;
+  border-bottom: 5px solid #ff773e;
   padding: 64px 24px 42px;
 }
 .howto-hero-inner,
@@ -27,7 +27,7 @@
   line-height: 1.5;
 }
 .howto-hero .howto-eyebrow {
-  color: #d9f46b;
+  color: #ff773e;
 }
 .howto-hero h1 {
   color: white;
@@ -39,10 +39,10 @@
   max-width: 1000px;
 }
 .howto-hero h1 span {
-  color: #d9f46b;
+  color: #ff773e;
 }
 .howto-intro {
-  color: #d8e2ef;
+  color: #d3cfca;
   max-width: 730px;
   font-size: 18px;
   line-height: 1.7;
@@ -59,20 +59,20 @@
   display: grid;
   gap: 6px;
   padding: 20px 54px 20px 22px;
-  border: 1px solid #48607a;
+  border: 1px solid #5a5652;
   border-radius: 14px;
   text-decoration: none;
   color: white;
-  background: #1c324b;
+  background: #1b1b1b;
   min-height: 92px;
 }
 .howto-audiences a:hover {
-  border-color: #d9f46b;
+  border-color: #ff773e;
 }
 .howto-audiences a.is-selected {
-  background: #d9f46b;
-  border-color: #d9f46b;
-  color: #14243a;
+  background: #ff773e;
+  border-color: #ff773e;
+  color: #101010;
 }
 .howto-audiences span {
   font-size: 19px;
@@ -120,7 +120,7 @@
 .howto-demo-note {
   padding: 16px 20px;
   margin: 24px 0 34px;
-  background: #eaf0fb;
+  background: #ffe6d8;
   border-radius: 10px;
   font-size: 14px;
   line-height: 1.7;
@@ -165,7 +165,7 @@
   color: var(--guide-ink);
 }
 .howto-search-input:focus-within {
-  outline: 3px solid #345bff;
+  outline: 3px solid #a53509;
   outline-offset: 2px;
 }
 .howto-search-status {
@@ -176,7 +176,7 @@
 }
 .howto-clear {
   font-weight: 700;
-  color: var(--guide-blue);
+  color: var(--guide-accent);
   font-size: 13px;
   margin-bottom: 12px;
   min-height: 40px;
@@ -199,12 +199,12 @@
   font-weight: 700;
 }
 .howto-sidebar nav a:hover {
-  background: #e4eafb;
-  color: var(--guide-blue);
+  background: #ffe6d8;
+  color: var(--guide-accent);
 }
 .howto-sidebar nav a span {
   font-size: 11px;
-  color: #566a88;
+  color: #5a5652;
 }
 .howto-help {
   border-top: 1px solid var(--guide-line);
@@ -218,7 +218,7 @@
   margin: 8px 0 12px;
 }
 .howto-help a {
-  color: var(--guide-blue);
+  color: var(--guide-accent);
   font-weight: 700;
 }
 .howto-help svg {
@@ -238,7 +238,7 @@
   padding-bottom: 22px;
 }
 .howto-chapter-header .howto-eyebrow {
-  color: var(--guide-blue);
+  color: var(--guide-accent);
 }
 .howto-chapter-header h3 {
   font-size: 27px;
@@ -259,7 +259,7 @@
   border-radius: 15px;
   margin-bottom: 24px;
   padding: 26px;
-  box-shadow: 0 3px 12px #17345304;
+  box-shadow: 0 3px 12px #29292904;
   min-width: 0;
 }
 .howto-step-heading {
@@ -275,8 +275,8 @@
   width: 44px;
   height: 44px;
   border-radius: 11px;
-  background: #ecf1ff;
-  color: var(--guide-blue);
+  background: #ffe6d8;
+  color: var(--guide-accent);
   font-weight: 850;
   font-size: 18px;
   text-decoration: none;
@@ -284,7 +284,7 @@
 .howto-where {
   font-size: 11px;
   font-weight: 700;
-  color: #536882;
+  color: #5a5652;
   line-height: 1.6;
   margin-bottom: 4px;
 }
@@ -305,7 +305,7 @@
   padding-left: 19px;
   font-size: 14px;
   line-height: 1.75;
-  color: #36465a;
+  color: #44413e;
   margin: 0;
 }
 .howto-instructions li {
@@ -313,13 +313,13 @@
   margin-bottom: 10px;
 }
 .howto-instructions li::marker {
-  color: var(--guide-blue);
+  color: var(--guide-accent);
   font-weight: 800;
 }
 .howto-result {
   display: flex;
   gap: 9px;
-  background: #f1f7e7;
+  background: #ffe6d8;
   border-radius: 9px;
   padding: 14px;
   font-size: 13px;
@@ -339,24 +339,24 @@
 .howto-note {
   font-size: 12px;
   line-height: 1.75;
-  border-left: 3px solid #bfd0ff;
+  border-left: 3px solid #ffa076;
   padding-left: 12px;
-  color: #536174;
+  color: #5a5652;
   margin-top: 14px;
 }
 .howto-shot {
   min-width: 0;
-  border: 1px solid #d7dfeb;
+  border: 1px solid #dedbd6;
   border-radius: 10px;
   overflow: hidden;
-  background: #f7f9fd;
+  background: #faf9f6;
 }
 .howto-shot-button {
   display: block;
   width: 100%;
   position: relative;
   text-align: left;
-  background: #edf1f8;
+  background: #f0eeea;
   cursor: zoom-in;
 }
 .howto-shot-button > img {
@@ -375,7 +375,7 @@
   font-size: 12px;
   font-weight: 750;
   padding: 11px;
-  background: #13283f;
+  background: #1b1b1b;
   color: white;
   min-height: 44px;
 }
@@ -383,13 +383,13 @@
   font-size: 11px;
   line-height: 1.6;
   padding: 10px 12px;
-  color: #4e627d;
+  color: #5a5652;
   overflow-wrap: anywhere;
 }
 .howto-back {
   display: inline-block;
   font-size: 11px;
-  color: #596b82;
+  color: #5a5652;
   margin-top: 20px;
   text-decoration: underline;
   min-height: 32px;
@@ -398,12 +398,12 @@
 .howto-closing {
   padding: 32px;
   border-radius: 16px;
-  background: #142940;
+  background: #1b1b1b;
   color: white;
   line-height: 1.7;
 }
 .howto-closing > svg {
-  color: #d9f46b;
+  color: #ff773e;
 }
 .howto-closing h3 {
   color: white;
@@ -412,14 +412,14 @@
   margin: 12px 0;
 }
 .howto-closing p {
-  color: #d9e4ef;
+  color: #d3cfca;
   max-width: 640px;
 }
 .howto-closing a {
   display: inline-flex;
   align-items: center;
   gap: 9px;
-  color: #d9f46b;
+  color: #ff773e;
   font-weight: 750;
   margin-top: 18px;
   min-height: 44px;
@@ -436,7 +436,7 @@
   font-weight: 800;
 }
 .howto-empty button {
-  color: var(--guide-blue);
+  color: var(--guide-accent);
   font-weight: 750;
   margin-top: 14px;
   min-height: 44px;
@@ -445,14 +445,14 @@
 .howto button:focus-visible,
 .howto-dialog a:focus-visible,
 .howto-dialog button:focus-visible {
-  outline: 3px solid #486eff;
+  outline: 3px solid #a53509;
   outline-offset: 4px;
 }
 .howto-dialog-overlay {
   position: fixed;
   inset: 0;
   z-index: 100;
-  background: #071423db;
+  background: #101010db;
 }
 .howto-dialog {
   position: fixed;
@@ -461,7 +461,7 @@
   display: flex;
   flex-direction: column;
   background: white;
-  color: #142940;
+  color: #1b1b1b;
   border-radius: 14px;
   box-shadow: 0 20px 100px #0006;
   overflow: hidden;
@@ -471,7 +471,7 @@
   justify-content: space-between;
   gap: 16px;
   padding: 18px 22px;
-  border-bottom: 1px solid #dce3ec;
+  border-bottom: 1px solid #dedbd6;
   flex: none;
 }
 .howto-dialog-header h2 {
@@ -483,7 +483,7 @@
   font-size: 12px;
   margin-top: 5px;
   line-height: 1.5;
-  color: #526174;
+  color: #5a5652;
 }
 .howto-icon-button {
   display: grid;
@@ -492,12 +492,12 @@
   align-self: start;
   min-width: 44px;
   min-height: 44px;
-  background: #edf1f8;
+  background: #f0eeea;
   border-radius: 8px;
 }
 .howto-dialog-image {
   overflow: auto;
-  background: #e9eef5;
+  background: #f0eeea;
   flex: 1;
   min-height: 0;
 }
@@ -516,9 +516,9 @@
   padding: 11px;
   font-size: 13px;
   font-weight: 750;
-  color: #234be8;
+  color: #a53509;
   min-height: 44px;
-  border-top: 1px solid #dce3ec;
+  border-top: 1px solid #dedbd6;
 }
 @media (min-width: 1500px) {
   .howto-step-body {
@@ -659,9 +659,9 @@
   }
   .howto-hero {
     background: white;
-    color: #12243a;
+    color: #101010;
     padding: 0;
-    border-bottom: 2px solid #12243a;
+    border-bottom: 2px solid #101010;
   }
   .howto-hero h1 {
     font-size: 30px;
@@ -670,7 +670,7 @@
   .howto-hero h1,
   .howto-hero .howto-eyebrow,
   .howto-intro {
-    color: #12243a;
+    color: #101010;
   }
   .howto-audiences,
   .howto-sidebar,

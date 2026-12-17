@@ -114,8 +114,8 @@ textarea {
   min-height: auto;
   align-items: center;
   padding: clamp(1.5rem, 4vw, 3rem);
-  background: #0b1b30;
-  color: #f8fbff;
+  background: #101010;
+  color: #f9f8f6;
 }
 
 .auth-proof > div,
@@ -125,7 +125,7 @@ textarea {
 
 .auth-proof h2 {
   max-width: 11em;
-  color: #f8fbff;
+  color: #f9f8f6;
   font-size: clamp(2.25rem, 4vw, 4.5rem);
   font-weight: 750;
   letter-spacing: -0.055em;
@@ -147,7 +147,7 @@ textarea {
   place-items: center;
   border-radius: 50%;
   background: var(--color-performance);
-  color: #07182b;
+  color: #101010;
   font-family: var(--font-bib);
   font-size: 0.75rem;
 }
@@ -187,7 +187,7 @@ textarea {
 
 .auth-proof-note {
   margin: 0;
-  color: #b9c7d7;
+  color: #d3cfca;
   font-size: 0.875rem;
   font-weight: 700;
 }
@@ -523,8 +523,8 @@ textarea {
   height: 2rem;
   place-items: center;
   border-radius: 50%;
-  background: #07182b;
-  color: #f8fbff;
+  background: #101010;
+  color: #f9f8f6;
   font-family: var(--font-bib);
   font-weight: 750;
 }
@@ -669,9 +669,9 @@ textarea {
   gap: var(--space-4);
   margin-top: var(--space-6);
   border-radius: var(--radius-surface);
-  background: #07182b;
+  background: #101010;
   padding: var(--space-4);
-  color: #f8fbff;
+  color: #f9f8f6;
 }
 
 .onboarding-next > span {
@@ -739,8 +739,8 @@ textarea {
 }
 
 .lifecycle-current {
-  background: #07182b;
-  color: #f8fbff;
+  background: #101010;
+  color: #f9f8f6;
 }
 
 .lifecycle-index {
@@ -919,8 +919,8 @@ textarea {
 
 .app-sidebar {
   display: none;
-  background: #0b1b30;
-  color: #f8fbff;
+  background: #101010;
+  color: #f9f8f6;
 }
 
 .app-sidebar-brand {
@@ -928,7 +928,7 @@ textarea {
   min-height: var(--target-mobile);
   align-items: center;
   gap: var(--space-3);
-  color: #f8fbff;
+  color: #f9f8f6;
   font-weight: 750;
   text-decoration: none;
 }
@@ -941,7 +941,7 @@ textarea {
   place-items: center;
   border-radius: 50%;
   background: var(--color-performance);
-  color: #07182b;
+  color: #101010;
   font-family: var(--font-bib);
   font-size: 0.75rem;
   font-weight: 750;
@@ -970,7 +970,7 @@ textarea {
 }
 
 .app-organization-copy > span {
-  color: #b9c7d7;
+  color: #d3cfca;
   font-size: 0.75rem;
   font-weight: 650;
   letter-spacing: 0.12em;
@@ -1018,12 +1018,12 @@ textarea {
 }
 
 .app-nav-link:focus-visible {
-  outline: 2px solid #94bdff;
+  outline: 2px solid #ffa076;
   outline-offset: 2px;
 }
 
 .app-nav-link-active {
-  background: #0057ff;
+  background: #a53509;
   color: #ffffff;
 }
 
@@ -1044,15 +1044,15 @@ textarea {
 .app-sign-out .button-quiet {
   width: 100%;
   border-color: rgb(255 255 255 / 20%);
-  color: #f8fbff;
+  color: #f9f8f6;
 }
 
 .mobile-navigation {
   position: fixed;
   z-index: 30;
   inset: 0 0 auto;
-  background: #07182b;
-  color: #f8fbff;
+  background: #101010;
+  color: #f9f8f6;
   box-shadow: var(--shadow-card);
 }
 
@@ -1077,7 +1077,7 @@ textarea {
 }
 
 .mobile-organization small {
-  color: #b9c7d7;
+  color: #d3cfca;
   font-weight: 650;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -1091,7 +1091,7 @@ textarea {
   grid-auto-flow: column;
   grid-auto-columns: 1fr;
   border-top: 1px solid rgb(255 255 255 / 12%);
-  background: #07182b;
+  background: #101010;
   padding: var(--space-2);
   padding-bottom: max(var(--space-2), env(safe-area-inset-bottom));
 }
@@ -1124,7 +1124,7 @@ textarea {
   overflow-y: auto;
   border: 1px solid rgb(255 255 255 / 18%);
   border-radius: var(--radius-surface);
-  background: #07182b;
+  background: #101010;
   padding: var(--space-3);
   box-shadow: var(--shadow-raised);
 }
@@ -1149,7 +1149,7 @@ textarea {
   border: 1px solid rgb(255 255 255 / 25%);
   border-radius: 50%;
   background: transparent;
-  color: #f8fbff;
+  color: #f9f8f6;
   font-size: 1.5rem;
 }
 
@@ -1175,7 +1175,7 @@ textarea {
 .mobile-more-panel .button-quiet {
   width: 100%;
   border-color: rgb(255 255 255 / 25%);
-  color: #f8fbff;
+  color: #f9f8f6;
 }
 
 @media (max-width: 639px) {
@@ -1309,7 +1309,7 @@ a[class*='button-']:active,
   padding: 0.75rem;
   border: 1px solid rgb(255 255 255 / 30%);
   border-radius: 0.75rem;
-  color: var(--color-brand-lime, #c9ff61);
+  color: var(--color-brand-lime, #ff773e);
   font-size: 0.75rem;
   font-weight: 700;
   text-align: center;

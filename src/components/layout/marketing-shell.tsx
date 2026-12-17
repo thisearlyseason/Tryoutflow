@@ -21,7 +21,7 @@ const audienceLinks = [
 
 export function MarketingShell({ children }: { children: ReactNode }) {
   return (
-    <div className="min-h-dvh overflow-x-clip bg-[var(--color-canvas)] text-[var(--color-text)]">
+    <div className="marketing-shell min-h-dvh overflow-x-clip bg-[var(--color-canvas)] text-[var(--color-text)]">
       <a
         className={`${marketingLinkClassName} fixed left-3 top-3 z-50 -translate-y-24 bg-[var(--color-surface)] shadow-[var(--shadow-surface)] focus:translate-y-0`}
         href="#main-content"
@@ -66,7 +66,7 @@ export function MarketingShell({ children }: { children: ReactNode }) {
             <div className="brand-on-dark">
               <Brand />
             </div>
-            <p className="mt-2 max-w-md text-sm text-[#d8dee6]">
+            <p className="mt-2 max-w-md text-sm text-[#d3cfca]">
               A structured workflow for registration, evaluation, rankings, rosters, and participant
               communication.
             </p>
@@ -107,9 +107,9 @@ export function MarketingShell({ children }: { children: ReactNode }) {
             height={887}
             className="h-auto w-40"
           />
-          <p className="text-sm text-[#d8dee6]">TryoutFlow is part of Gameday Sports.</p>
+          <p className="text-sm text-[#d3cfca]">TryoutFlow is part of Gameday Sports.</p>
         </div>
-        <p className="border-t border-white/20 px-4 py-5 text-center text-sm text-[#d8dee6]">
+        <p className="border-t border-white/20 px-4 py-5 text-center text-sm text-[#d3cfca]">
           TryoutFlow is operated by GameDay Technologies. Coaches and directors remain responsible
           for roster choices.
         </p>

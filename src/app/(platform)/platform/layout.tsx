@@ -6,7 +6,7 @@ import { PlatformNavigation } from '@/modules/observability/ui/platform-administ
 export default async function PlatformLayout({ children }: { children: ReactNode }) {
   await requirePlatformRouteContext();
   return (
-    <div className="min-h-screen bg-[var(--color-canvas)] md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
+    <div className="platform-shell min-h-screen bg-[var(--color-canvas)] md:grid md:grid-cols-[15rem_minmax(0,1fr)]">
       <aside className="min-w-0 border-b border-[var(--color-border)] md:border-r md:border-b-0">
         <PlatformNavigation />
       </aside>

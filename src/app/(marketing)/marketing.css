@@ -1,0 +1,175 @@
+.marketing-shell header:has([aria-label='Primary navigation']) {
+  background: #0a0a0a;
+  color: white;
+  border-color: #ffffff25;
+}
+.marketing-shell [aria-label='Primary navigation'] {
+  max-width: none;
+  padding: 12px 5.5vw;
+  gap: 2vw;
+  font-size: 14px;
+}
+.marketing-shell [aria-label='Primary navigation'] .brand-symbol {
+  width: 54px;
+  height: 54px;
+  filter: brightness(0) invert(1);
+}
+.marketing-shell [aria-label='Primary navigation'] .brand-lockup:after {
+  content: 'TryoutFlow';
+  font-size: 22px;
+  font-weight: 850;
+  font-style: italic;
+  letter-spacing: -0.065em;
+  margin-left: 9px;
+}
+.marketing-shell [aria-label='Primary navigation'] a {
+  transition:
+    color 0.2s,
+    background 0.2s;
+  text-decoration: none;
+}
+.marketing-shell [aria-label='Primary navigation'] a:hover {
+  color: #ff894b;
+}
+.marketing-shell [aria-label='Primary navigation'] > a:last-child {
+  background: white;
+  color: #111;
+  border-radius: 50px;
+  padding-inline: 23px;
+}
+.marketing-shell [aria-label='Primary navigation'] > a:last-child:hover {
+  background: #ff783d;
+}
+@media (max-width: 980px) {
+  .marketing-shell [aria-label='Primary navigation'] {
+    padding: 9px 4vw;
+    gap: 5px;
+  }
+  .marketing-shell [aria-label='Primary navigation'] a {
+    padding-inline: 7px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 800px) {
+  .marketing-shell [aria-label='Primary navigation'] > div {
+    order: 3;
+    width: 100%;
+    border-top: 1px solid #ffffff24;
+    justify-content: space-around;
+    padding: 0;
+  }
+  .marketing-shell [aria-label='Primary navigation'] {
+    padding: 6px 4vw 0;
+    gap: 0;
+  }
+  .marketing-shell [aria-label='Primary navigation'] .brand-symbol {
+    width: 38px;
+    height: 38px;
+  }
+  .marketing-shell [aria-label='Primary navigation'] .brand-lockup:after {
+    font-size: 18px;
+    margin-left: 5px;
+  }
+  .marketing-shell [aria-label='Primary navigation'] > a:last-child {
+    padding-inline: 14px;
+  }
+}
+@media (max-width: 370px) {
+  .marketing-shell [aria-label='Primary navigation'] .brand-lockup:after {
+    display: none;
+  }
+}
+
+.marketing-shell > footer {
+  background: #101010;
+}
+/* The public masthead and editorial titles share the campaign typography. */
+.marketing-shell main:not(:has(.campaign)) h1 {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  text-transform: uppercase;
+  line-height: 1.07;
+  letter-spacing: -0.016em;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.marketing-shell .marketing-hero {
+  background: var(--desk-ink);
+  color: white;
+  border-bottom: 4px solid var(--desk-accent);
+}
+.marketing-hero > [aria-hidden] {
+  background: repeating-linear-gradient(110deg, transparent 0 2.3rem, #ffffff38 2.3rem 2.4rem);
+  mask-image: linear-gradient(to left, black, transparent);
+  border: none;
+}
+.marketing-hero h1 {
+  color: white;
+}
+.marketing-hero > div > p:first-child {
+  color: var(--desk-accent);
+}
+.marketing-hero h1 + div {
+  color: var(--desk-muted-on-ink);
+}
+.marketing-hero a {
+  border-radius: 999px;
+  color: var(--desk-ink);
+  font-weight: 750;
+  min-height: 50px;
+}
+.marketing-hero a:first-child {
+  background: var(--desk-accent);
+}
+.marketing-hero a:hover {
+  background: var(--desk-hover);
+}
+.marketing-shell .pricing-page h1 span {
+  color: var(--color-primary);
+}
+.marketing-shell .pricing-card {
+  transition:
+    transform 0.24s ease,
+    box-shadow 0.24s ease;
+}
+.marketing-shell :is(.howto-hero, .marketing-hero, footer, header) a:focus-visible {
+  outline: 3px solid var(--desk-hover);
+  outline-offset: 3px;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .marketing-shell .pricing-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 22px #1010101a;
+  }
+}
+.marketing-shell .marketing-hero h1 {
+  font-size: clamp(2.5rem, 6.6vw, 6rem);
+  margin-top: 1.35rem;
+  max-width: 22ch;
+}
+.marketing-shell #feature-stages + ol li h3 {
+  margin: 1.25rem 0 0.65rem;
+  font-size: 1.4rem;
+}
+.marketing-shell #feature-stages + ol li > p:first-child {
+  font-family: var(--font-headline);
+  font-weight: 400;
+}
+.marketing-shell [aria-label='Demo workspace'] button {
+  border-radius: var(--radius-pill);
+}
+.marketing-shell
+  main
+  > :is(article, section, div):not(.landing, .pricing-page, .howto, .marketing-hero)
+  > h1 {
+  margin-block: 1rem;
+  font-size: clamp(2.4rem, 5vw, 4.5rem);
+}
+.marketing-shell .eyebrow {
+  color: var(--color-primary);
+  letter-spacing: 0.12em;
+}
+.marketing-shell [aria-label='Demo workspace'] {
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}

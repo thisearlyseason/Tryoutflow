@@ -2,6 +2,7 @@
 
 import { FeedbackButton } from '@/components/ui/button';
 
+import { Ellipsis } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 
@@ -101,7 +102,8 @@ export function MobileNav({
             onClick={() => setMoreOpen((open) => !open)}
             type="button"
           >
-            More
+            <Ellipsis aria-hidden="true" size={17} />
+            <span>More</span>
           </FeedbackButton>
           {moreOpen ? (
             <div

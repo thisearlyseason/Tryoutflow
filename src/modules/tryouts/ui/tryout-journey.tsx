@@ -31,6 +31,9 @@ export function TryoutJourney({ journey }: { journey: TryoutJourneyModel }) {
           <p className="eyebrow">Recommended next</p>
           <h3>{recommended.title}</h3>
           <p>{recommended.supportingText}</p>
+          {recommended.blocker && recommended.blocker !== recommended.supportingText ? (
+            <p className="mt-2 font-bold">{recommended.blocker}</p>
+          ) : null}
         </div>
         <Link className="button-primary" href={journey.primaryAction.href} prefetch={false}>
           {journey.primaryAction.label}
@@ -70,7 +73,9 @@ export function TryoutJourney({ journey }: { journey: TryoutJourneyModel }) {
                   <p>{stage.purpose}</p>
                 </div>
                 <strong className="tryout-journey-supporting">{stage.supportingText}</strong>
-                {stage.blocker ? <p className="tryout-journey-blocker">{stage.blocker}</p> : null}
+                {stage.blocker && stage.id !== journey.nextStage ? (
+                  <p className="tryout-journey-blocker">{stage.blocker}</p>
+                ) : null}
                 <Link className="button-secondary" href={stage.primaryAction.href} prefetch={false}>
                   {stage.primaryAction.label}
                 </Link>

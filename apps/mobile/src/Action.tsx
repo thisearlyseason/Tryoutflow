@@ -61,7 +61,7 @@ export function Action({
           <ActivityIndicator
             accessibilityLabel={`${title} in progress`}
             animating={!reduceMotion}
-            color={variant === 'primary' ? '#fff' : '#075945'}
+            color="#101010"
           />
         ) : null}
         <Text style={[styles.text, variant !== 'primary' && styles.darkText]}>
@@ -79,18 +79,18 @@ export function Action({
 const styles = StyleSheet.create({
   button: {
     minHeight: 48,
-    borderRadius: 12,
+    borderRadius: 28,
     paddingHorizontal: 18,
     paddingVertical: 13,
-    backgroundColor: '#075945',
+    backgroundColor: '#ff773e',
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
     gap: 8,
   },
-  text: { color: '#fff', fontSize: 15, fontWeight: '700' },
-  darkText: { color: '#075945' },
-  secondary: { backgroundColor: '#eef2f7' },
+  text: { color: '#101010', fontSize: 15, fontWeight: '700' },
+  darkText: { color: '#1b1b1b' },
+  secondary: { backgroundColor: '#f0eeea' },
   link: { backgroundColor: 'transparent' },
   disabled: { opacity: 0.55 },
   pressed: { opacity: 0.72 },

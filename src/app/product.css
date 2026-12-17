@@ -75,7 +75,7 @@
   gap: 1.25rem;
 }
 .app-nav-link-active:hover {
-  background: #1465ff;
+  background: #a53509;
 }
 .app-organization {
   padding-block: 1rem;
@@ -202,8 +202,8 @@ button[aria-busy='true']::before {
   width: 40px;
   height: 40px;
   border-radius: 8px;
-  color: #0057ff;
-  background: #edf3ff;
+  color: #a53509;
+  background: #ffe6d8;
 }
 .metric-card[data-tone='green'] .metric-icon {
   color: #177245;
@@ -285,12 +285,12 @@ button[aria-busy='true']::before {
 }
 .dashboard-team-note {
   border-radius: 10px;
-  background: #0b1b30;
-  color: #d6e0ed;
+  background: #101010;
+  color: #d3cfca;
   padding: 1.5rem;
 }
 .dashboard-team-note .eyebrow {
-  color: #b0c2d8;
+  color: #d3cfca;
   font-size: 0.6rem;
 }
 .dashboard-team-note h2 {
@@ -637,7 +637,7 @@ button[aria-busy='true']::before {
   justify-content: center;
 }
 .sports-home-copy .eyebrow {
-  color: #5b6b80;
+  color: #5a5652;
   font-size: 0.65rem;
 }
 .sports-home-copy h1 {
@@ -653,7 +653,7 @@ button[aria-busy='true']::before {
 }
 .sports-home-copy > p:not(.eyebrow) {
   max-width: 31rem;
-  color: #536176;
+  color: #5a5652;
   font-size: 1rem;
   line-height: 1.8;
 }
@@ -666,7 +666,7 @@ button[aria-busy='true']::before {
 .sports-home-actions .button-primary {
   background: #ff8a00;
   border-color: #ff8a00;
-  color: #101d32;
+  color: #101010;
 }
 .sports-home-values {
   display: flex;
@@ -674,18 +674,18 @@ button[aria-busy='true']::before {
   gap: 1.5rem;
   margin-top: 2.75rem;
   padding-top: 1.25rem;
-  border-top: 1px solid #dce3ed;
+  border-top: 1px solid #dedbd6;
   font-size: 0.625rem;
   letter-spacing: 0.07em;
   text-transform: uppercase;
   font-weight: 700;
-  color: #334862;
+  color: #44413e;
 }
 .sports-home-photo {
   position: relative;
   min-height: 390px;
   overflow: hidden;
-  background: #0b1b30;
+  background: #101010;
 }
 .sports-home-photo img {
   object-fit: cover;
@@ -984,15 +984,15 @@ button[aria-busy='true']::before {
 @media (min-width: 900px) {
   .auth-proof {
     background:
-      linear-gradient(180deg, rgba(5, 18, 35, 0.5), rgba(5, 18, 35, 0.84) 42%, #07182b 96%),
+      linear-gradient(180deg, rgba(10, 10, 10, 0.5), rgba(10, 10, 10, 0.84) 42%, #101010 96%),
       url('/images/team-training.jpg') center / cover,
-      #07182b;
+      #101010;
   }
   .auth-proof .auth-kicker {
-    color: #d6ff60;
+    color: #ff773e;
   }
   .auth-proof-list li::before {
-    border-color: #d6ff60;
+    border-color: #ff773e;
   }
   .workspace-search:focus-within {
     border-color: var(--color-primary);
@@ -1051,9 +1051,179 @@ button[aria-busy='true']::before {
   font-size: 0.875rem;
   font-weight: 700;
   border-radius: 10px;
-  background: #1c3047;
-  color: #f8fbff;
+  background: #292929;
+  color: #f9f8f6;
 }
 .mobile-workspace-actions a:focus-visible {
-  outline: 3px solid var(--desk-lime, #d6ff60);
+  outline: 3px solid var(--desk-accent);
+}
+
+/* Campaign typography is reserved for titles. Instructions and controls stay in the body face. */
+body
+  :is(.auth-card, .registration-header, .app-main, .platform-shell, .talent-report, .auth-page)
+  h1,
+body .auth-proof h2 {
+  font-family: var(--font-headline);
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+body .auth-proof h2 {
+  font-size: clamp(3rem, 5vw, 5.5rem);
+  transform: skewX(-5deg);
+  transform-origin: left bottom;
+  line-height: 1.03;
+}
+.auth-proof h2 span {
+  display: block;
+  color: var(--desk-accent);
+}
+body .auth-card h1,
+.registration-header h1 {
+  font-size: clamp(2rem, 3vw, 3rem);
+}
+.auth-page {
+  background: var(--color-canvas);
+}
+.auth-layout {
+  border-radius: 18px;
+  box-shadow: 0 20px 70px #18120b12;
+}
+.public-registration-brandbar {
+  background: var(--desk-ink);
+  border-bottom: 3px solid var(--desk-accent);
+  padding-block: 10px;
+}
+.public-registration-brandbar .brand-symbol {
+  filter: brightness(0) invert(1);
+  width: 56px;
+  height: 56px;
+}
+.public-registration-brandbar > span {
+  color: var(--desk-on-ink);
+  font-weight: 750;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.registration-card {
+  border-radius: 18px;
+}
+body :is(.button-primary, .button-secondary, .button-destructive) {
+  border-radius: var(--radius-pill);
+  transition:
+    background-color var(--duration-enter),
+    color var(--duration-enter),
+    box-shadow var(--duration-enter);
+}
+body .button-primary {
+  background: var(--desk-accent);
+  color: var(--desk-ink);
+  border-color: transparent;
+  font-weight: 750;
+}
+body .button-primary:hover:not(:disabled) {
+  background: var(--desk-hover);
+  color: var(--desk-ink);
+}
+body :is(.auth-page, .public-registration-shell) .button-primary {
+  min-height: 50px;
+}
+body :is(.auth-page, .registration-card) .eyebrow,
+body .platform-shell .eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  font-weight: 800;
+  color: var(--color-primary);
+}
+:is(.auth-page, .registration-card, .platform-shell) .eyebrow:before {
+  content: '';
+  display: inline-block;
+  width: 1.5rem;
+  height: 3px;
+  flex: none;
+  background: var(--desk-accent);
+}
+.platform-shell aside,
+.platform-shell aside nav {
+  background: var(--desk-ink);
+  color: white;
+  border-color: var(--desk-divider);
+}
+.platform-shell aside nav a {
+  color: white;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.5rem;
+  font-weight: 650;
+}
+.platform-shell aside nav a:is(:hover, :focus-visible) {
+  background: var(--desk-accent);
+  color: var(--desk-ink);
+}
+.platform-shell main > header {
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--color-border);
+}
+@media (min-width: 768px) {
+  .platform-shell aside nav {
+    display: grid;
+    gap: 0.35rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  @keyframes title-entry {
+    from {
+      opacity: 0.45;
+      translate: 0 7px;
+    }
+    to {
+      opacity: 1;
+      translate: 0 0;
+    }
+  }
+  :is(.auth-card, .public-registration-shell, .platform-shell, .marketing-shell)
+    h1:not(#landing-title),
+  .app-frame:not(.theme-game-day) .page-header h1 {
+    animation: title-entry 0.38s ease-out;
+  }
+}
+
+.auth-brand .brand-lockup::after,
+.public-registration-brandbar .brand-lockup::after {
+  content: 'TryoutFlow';
+  color: white;
+  font-weight: 850;
+  font-style: italic;
+  font-size: 1.25rem;
+  letter-spacing: -0.055em;
+  margin-left: 0.5rem;
+}
+.auth-brand .brand-symbol {
+  height: 60px;
+  width: 60px;
+}
+@media (max-width: 899px) {
+  .auth-brand .brand-symbol {
+    height: 42px;
+    width: 42px;
+  }
+}
+@media (max-width: 400px) {
+  .auth-brand .brand-lockup::after {
+    font-size: 1rem;
+  }
+}
+@media (max-width: 600px) {
+  .platform-shell aside nav {
+    gap: 4px;
+    padding: 0.625rem;
+  }
+  .platform-shell aside nav a {
+    padding-inline: 0.5rem;
+    font-size: 0.875rem;
+  }
 }

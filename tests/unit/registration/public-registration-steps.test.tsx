@@ -181,6 +181,12 @@ describe('public registration steps', () => {
     await user.keyboard('{Enter}');
     expect(screen.getByRole('heading', { name: 'Review registration' })).toHaveFocus();
 
+    await user.click(screen.getByRole('button', { name: 'Edit registration details' }));
+    expect(screen.getByRole('heading', { name: 'Registration details' })).toHaveFocus();
+    await user.click(screen.getByRole('button', { name: 'Continue' }));
+    await user.click(screen.getByRole('button', { name: 'Continue to review' }));
+    expect(screen.getByRole('heading', { name: 'Review registration' })).toHaveFocus();
+
     screen.getByRole('button', { name: 'Back' }).focus();
     await user.keyboard('{Enter}');
     expect(screen.getByRole('heading', { name: 'Additional details' })).toHaveFocus();

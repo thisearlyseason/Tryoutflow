@@ -233,12 +233,12 @@ export function RegistrationForm({
     setCurrentStep((currentStep + 1) as RegistrationStepIndex);
   }
 
-  function backFromStep() {
+  function returnToStep(step: 0 | 1) {
     setError(null);
     setFieldErrors({});
     setValidationAttempted(false);
     setFocusStepAfterTransition(true);
-    setCurrentStep((step) => Math.max(0, step - 1) as RegistrationStepIndex);
+    setCurrentStep(step);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -502,6 +502,14 @@ export function RegistrationForm({
           </section>
           <div hidden={currentStep !== 2}>
             <RegistrationReview headingRef={reviewHeadingRef} items={reviewItems} />
+            <Button
+              type="button"
+              variant="secondary"
+              className="mt-4"
+              onClick={() => returnToStep(0)}
+            >
+              Edit registration details
+            </Button>
           </div>
           <TurnstileClientChallenge
             action="public_registration"
@@ -514,7 +522,11 @@ export function RegistrationForm({
           {error && <p role="alert">{error}</p>}
           <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--color-border)] pt-5">
             {currentStep > 0 ? (
-              <Button type="button" variant="secondary" onClick={backFromStep}>
+              <Button
+                type="button"
+                variant="secondary"
+                onClick={() => returnToStep(currentStep === 2 ? 1 : 0)}
+              >
                 Back
               </Button>
             ) : (

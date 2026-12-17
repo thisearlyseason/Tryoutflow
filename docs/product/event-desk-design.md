@@ -2,13 +2,13 @@
 
 ## Identity and hierarchy
 
-Use the existing TF mark and application fonts. The highest-emphasis surface contains the current task or athlete. The ink background uses `--desk-ink` with light text and a lime action or bib. Use the existing semantic tokens for warning, success, error, and ordinary controls. Keep status text visible in every state.
+Use the existing TF mark and application fonts. The highest-emphasis surface contains the current task or athlete. The ink background uses `--desk-ink` with light text and a orange action or bib. Use the existing semantic tokens for warning, success, error, and ordinary controls. Keep status text visible in every state.
 
 On the dashboard, keep the event and its primary action above program-wide totals. Use photography for first-event onboarding. Related counts use the shared `SummaryCounts` component, a titled definition list with tabular numerals. It becomes two columns below 600 px. Totals retain their scope in the section heading.
 
 ## Event workflows
 
-- **Overview.** Give the recommended action one ink panel and a labeled lime link. Keep the full journey below. Completed stages can expand to reveal their actions.
+- **Overview.** Give the recommended action one ink panel and a labeled orange link. Keep the full journey below. Completed stages can expand to reveal their actions.
 - **Check-in.** Give search a distinct surface. Keep the athlete, division, available guardian name, bib assignment, and check-in state in the result row. Use the Registration ID disclosure for disambiguation. Keep keyboard access and a 44 px minimum target.
 - **Scorecard.** Keep the blind or named identity supplied by the server, a level bib number, and scored criteria together. Preserve the live save announcement. Only a server-confirmed save uses the success border. Offline, device-only, and uncertain outcomes retain their distinct wording.
 - **Rosters.** Show revision and draft or finalized state before the selection summary. Keep all four counts visible, including zero. Keep the existing confirmation before finalization.

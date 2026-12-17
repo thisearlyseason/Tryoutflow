@@ -34,7 +34,9 @@ export function AuthShell({
           </Link>
           <div>
             <p className="auth-kicker">Plan. Run. Evaluate.</p>
-            <h2>Great athletes start here.</h2>
+            <h2>
+              Great athletes <span>start here.</span>
+            </h2>
             <ul className="auth-proof-list">
               {proofItems.map((item) => (
                 <li key={item}>{item}</li>

@@ -7,7 +7,7 @@ export default function RegistrationLayout({ children }: { children: ReactNode }
   return (
     <div className="public-registration-shell">
       <header className="public-registration-brandbar">
-        <Link href="/" aria-label="TryoutFlow home">
+        <Link href="/" prefetch={false} aria-label="TryoutFlow home">
           <Brand />
         </Link>
         <span>Plan. Run. Evaluate.</span>

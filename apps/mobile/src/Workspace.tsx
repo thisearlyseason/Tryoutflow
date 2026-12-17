@@ -424,9 +424,9 @@ export default function Workspace() {
   );
 }
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: '#f5f7fb' },
+  safe: { flex: 1, backgroundColor: '#faf9f6' },
   web: { flex: 1 },
   // WebView has its own flex wrapper: collapse the wrapper, not only the inner native view.
   hidden: { flex: 0, height: 0, maxHeight: 0, overflow: 'hidden' },
-  status: { padding: 12, gap: 8, color: '#101d32' },
+  status: { padding: 12, gap: 8, color: '#101010' },
 });

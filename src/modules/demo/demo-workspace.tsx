@@ -96,11 +96,7 @@ function DemoWorkspaceContent({
             Try a check-in, score an athlete, then build your team.
           </p>
         </div>
-        <Link
-          href="/start"
-          prefetch={false}
-          className="inline-flex min-h-12 items-center rounded-xl bg-[var(--color-primary)] px-5 font-bold text-white"
-        >
+        <Link href="/start" prefetch={false} className="button-primary">
           Create my own workspace
         </Link>
       </header>

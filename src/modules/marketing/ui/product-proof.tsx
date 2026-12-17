@@ -54,27 +54,27 @@ export function ProductProof() {
         <article className="min-w-0 overflow-hidden rounded-[var(--radius-surface)] border border-[var(--color-border)] bg-[var(--color-text)] p-5 text-white shadow-[var(--shadow-surface)] sm:p-7">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/20 pb-5">
             <div>
-              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#b9d4ff]">
+              <p className="text-xs font-black uppercase tracking-[0.16em] text-[#ffa076]">
                 Evaluator view
               </p>
               <h3 className="mt-1 text-2xl font-black text-white">Session 02 · Group Blue</h3>
             </div>
-            <span className="rounded-full bg-[#b9d4ff] px-3 py-2 text-sm font-black text-[var(--color-performance-foreground)]">
+            <span className="rounded-full bg-[#ffa076] px-3 py-2 text-sm font-black text-[var(--color-performance-foreground)]">
               Synced
             </span>
           </div>
           <div className="grid gap-6 py-6 sm:grid-cols-[8rem_1fr] sm:items-center">
-            <div className="flex aspect-square max-w-32 items-center justify-center rounded-full border-4 border-[#b9d4ff] font-[family-name:var(--font-bib)] text-5xl">
+            <div className="flex aspect-square max-w-32 items-center justify-center rounded-full border-4 border-[#ffa076] font-[family-name:var(--font-bib)] text-5xl">
               18
             </div>
             <div>
-              <p className="text-sm text-[#d8dee6]">Skating score</p>
+              <p className="text-sm text-[#d3cfca]">Skating score</p>
               <div aria-label="Score 4 of 5" className="mt-3 grid grid-cols-5 gap-2" role="img">
                 {[1, 2, 3, 4, 5].map((score) => (
                   <span
                     className={`flex aspect-square items-center justify-center rounded-[var(--radius-control)] border font-[family-name:var(--font-score)] font-black ${
                       score === 4
-                        ? 'border-[#b9d4ff] bg-[#b9d4ff] text-[var(--color-performance-foreground)]'
+                        ? 'border-[#ffa076] bg-[#ffa076] text-[var(--color-performance-foreground)]'
                         : 'border-white/35'
                     }`}
                     key={score}
@@ -83,12 +83,12 @@ export function ProductProof() {
                   </span>
                 ))}
               </div>
-              <p className="mt-4 text-sm text-[#d8dee6]">
+              <p className="mt-4 text-sm text-[#d3cfca]">
                 Peer scores stay private during live evaluation.
               </p>
             </div>
           </div>
-          <p className="border-t border-white/20 pt-4 text-sm text-[#d8dee6]">
+          <p className="border-t border-white/20 pt-4 text-sm text-[#d3cfca]">
             Device draft, sync, conflict, and completion states stay explicit.
           </p>
         </article>

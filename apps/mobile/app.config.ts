@@ -23,7 +23,7 @@ const config: ExpoConfig = {
     package: process.env.TRYOUTFLOW_ANDROID_PACKAGE ?? 'agency.tryout.mobile',
     adaptiveIcon: {
       foregroundImage: './assets/adaptive-icon.png',
-      backgroundColor: '#111e2c',
+      backgroundColor: '#101010',
     },
   },
   plugins: ['expo-secure-store', 'expo-sharing'],

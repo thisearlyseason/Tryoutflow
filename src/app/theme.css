@@ -1,27 +1,29 @@
 :root {
-  --desk-ink: #142436;
-  --desk-accent: #c7f866;
-  --desk-on-ink: #f8fbff;
-  --desk-muted-on-ink: #c6d4e2;
-  --desk-divider: #45586a;
+  --desk-ink: #101010;
+  --desk-accent: #ff773e;
+  --desk-hover: #ff9969;
+  --font-headline: Anton, Impact, 'Arial Narrow', sans-serif;
+  --desk-on-ink: #f9f8f6;
+  --desk-muted-on-ink: #d3cfca;
+  --desk-divider: #44413e;
   color-scheme: light;
 
-  --color-canvas: #f5f7fb;
+  --color-canvas: #faf9f6;
   --color-surface: #ffffff;
   --color-surface-raised: #ffffff;
-  --color-surface-inset: #eef2f7;
-  --color-surface-muted: #eef2f7;
-  --color-text: #101d32;
-  --color-text-muted: #5b6b80;
-  --color-text-inverted: #f8fbff;
-  --color-primary: #0057ff;
+  --color-surface-inset: #f0eeea;
+  --color-surface-muted: #f0eeea;
+  --color-text: #101010;
+  --color-text-muted: #5a5652;
+  --color-text-inverted: #f9f8f6;
+  --color-primary: #a53509;
   --color-primary-foreground: #ffffff;
-  --color-primary-hover: #0049d6;
+  --color-primary-hover: #812700;
   --color-performance: #ff8a00;
   --color-performance-text: #a34f00;
-  --color-performance-foreground: #101d32;
-  --color-selection: #dce9ff;
-  --color-selection-foreground: #101d32;
+  --color-performance-foreground: #101010;
+  --color-selection: #ffe6d8;
+  --color-selection-foreground: #101010;
   --color-success: #177245;
   --color-success-surface: #e5f6ed;
   --color-warning: #8a5200;
@@ -30,9 +32,9 @@
   --color-destructive: #c92a2a;
   --color-destructive-foreground: #ffffff;
   --color-destructive-surface: #fff0f0;
-  --color-focus: #0057ff;
-  --color-border: #dce3ed;
-  --color-border-strong: #a2b0c2;
+  --color-focus: #a53509;
+  --color-border: #dedbd6;
+  --color-border-strong: #89837e;
   --color-accent: var(--color-primary);
 
   --radius-control: 0.5rem;
@@ -63,30 +65,30 @@
 
 .theme-game-day {
   color-scheme: dark;
-  --color-canvas: #07182b;
-  --color-surface: #0d223b;
-  --color-surface-raised: #132b47;
-  --color-surface-inset: #07182b;
-  --color-surface-muted: #183451;
-  --color-text: #f8fbff;
-  --color-text-muted: #b9c7d7;
-  --color-text-inverted: #07182b;
-  --color-border: #36506d;
-  --color-border-strong: #6f8cab;
-  --color-primary: #76aaff;
-  --color-primary-foreground: #07182b;
-  --color-primary-hover: #a9caff;
+  --color-canvas: #101010;
+  --color-surface: #1b1b1b;
+  --color-surface-raised: #292929;
+  --color-surface-inset: #101010;
+  --color-surface-muted: #292929;
+  --color-text: #f9f8f6;
+  --color-text-muted: #d3cfca;
+  --color-text-inverted: #101010;
+  --color-border: #44413e;
+  --color-border-strong: #89837e;
+  --color-primary: #ffa076;
+  --color-primary-foreground: #101010;
+  --color-primary-hover: #ffc6a9;
   --color-performance: #ff8a00;
   --color-performance-text: #ff8a00;
-  --color-performance-foreground: #07182b;
+  --color-performance-foreground: #101010;
   --color-selection: #ff7b6f;
   --color-destructive: #ff9b92;
-  --color-destructive-foreground: #07182b;
+  --color-destructive-foreground: #101010;
   --color-success: #81dab0;
   --color-warning: #ffd394;
   --color-success-surface: #123d33;
   --color-warning-surface: #493617;
-  --color-info-surface: #132f50;
+  --color-info-surface: #292929;
   --color-destructive-surface: #4a2028;
   --shadow-surface: 0 16px 42px rgb(0 0 0 / 28%);
   --shadow-card: var(--shadow-surface);
@@ -107,4 +109,10 @@
     scroll-behavior: auto !important;
     transition-duration: 0ms !important;
   }
+}
+
+@font-face {
+  font-family: Anton;
+  font-display: swap;
+  src: url('./(marketing)/fonts/anton-latin-400-normal.woff2') format('woff2');
 }

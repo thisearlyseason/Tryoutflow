@@ -904,7 +904,7 @@ export function EvaluationForm({
     );
   }
 
-  const scoredCount = categories.filter((category) =>
+  const scoredCategories = categories.filter((category) =>
     draft.scores.some(
       (score) =>
         score.categoryId === category.id &&
@@ -912,7 +912,11 @@ export function EvaluationForm({
         score.value >= category.scaleMin &&
         score.value <= category.scaleMax,
     ),
-  ).length;
+  );
+  const scoredCount = scoredCategories.length;
+  const nextRequired = categories.find(
+    (category) => category.required && !scoredCategories.includes(category),
+  );
 
   return (
     <div
@@ -1116,7 +1120,21 @@ export function EvaluationForm({
               </span>
               <h2 id="scores-heading">Scores</h2>
               <p className="text-sm text-[var(--color-text-muted)]">
-                Choose one whole-number score for every required category.
+                {interactive && nextRequired ? (
+                  <button
+                    type="button"
+                    className="min-h-11 text-left font-bold underline"
+                    onClick={() => {
+                      const group = document.getElementById(`score-group-${nextRequired.id}`);
+                      group?.scrollIntoView({ block: 'center' });
+                      group?.focus({ preventScroll: true });
+                    }}
+                  >
+                    Next required score: {nextRequired.name}
+                  </button>
+                ) : (
+                  'Choose one whole-number score for every required category.'
+                )}
               </p>
               {serverValidation === 'invalid_input' ||
               serverValidation === 'invalid_score' ||
